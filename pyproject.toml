@@ -9,7 +9,11 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "chromadb>=1.0,<2",
     "matplotlib>=3.11.2",
+    "numpy>=1.26,<3",
+    "sentence-transformers>=3.0,<6",
+    "torch>=2.2,<3",
 ]
 
 [project.scripts]

@@ -23,6 +23,7 @@ Gasal 2026/2027.
 - [Persyaratan](#persyaratan)
 - [Instalasi](#instalasi)
 - [Menjalankan Program](#menjalankan-program)
+- [Semantic Retrieval (Milestone 3)](#semantic-retrieval-milestone-3)
 - [Pengujian](#pengujian)
 - [Penjelasan Modul](#penjelasan-modul)
 - [Status Milestone](#status-milestone)
@@ -222,6 +223,44 @@ uv run python src/solver/analisis_sensitivitas.py
 
 Output analisis dapat berupa data atau visualisasi performa solver sesuai
 konfigurasi pada modul tersebut.
+
+## Semantic Retrieval (Milestone 3)
+
+Modul retrieval berada di
+[`src/del_duktek_copilot/knowledge_base/semantic_search.py`](src/del_duktek_copilot/knowledge_base/semantic_search.py).
+Modul ini menerima vector store ChromaDB dan fungsi encoder dari pipeline
+embedding yang telah disediakan, sehingga tidak membuat model atau collection
+baru. `SemanticRetriever.search(query, top_k=5)` mengembalikan teks chunk,
+seluruh metadata, sumber dokumen, nomor halaman, cosine distance, dan cosine
+similarity.
+
+ChromaDB dikonfigurasi dengan cosine space. Karena ChromaDB mengembalikan
+`distance`, nilai similarity dihitung konsisten sebagai
+`cosine_similarity = 1 - cosine_distance`; keduanya ditampilkan agar tidak
+tertukar.
+
+Ground truth query yang ditetapkan sebelum benchmark tersedia di
+[`data/evaluation/retrieval_queries.jsonl`](data/evaluation/retrieval_queries.jsonl).
+Dataset tersebut mencakup query domain, sinonim, ambigu, dan out-of-domain.
+Metrik recall@k, MRR, nDCG, serta kalibrasi threshold OOD tersedia di
+[`src/del_duktek_copilot/knowledge_base/evaluation.py`](src/del_duktek_copilot/knowledge_base/evaluation.py).
+
+Jalankan validasi modul:
+
+```bash
+uv sync
+uv run pytest tests/unit/test_semantic_search.py tests/unit/test_evaluation.py
+```
+
+Benchmark aktual telah dijalankan pada 114 chunk menggunakan index ChromaDB
+persisten dan `intfloat/multilingual-e5-large` di CPU. Ringkasannya tersedia di
+[`docs/semantic-retrieval-benchmark.md`](docs/semantic-retrieval-benchmark.md)
+dan artefak JSON di
+[`results/retrieval-benchmark-e5-large.json`](results/retrieval-benchmark-e5-large.json).
+Jangan mengisi hasil benchmark secara manual; ulangi indexing dan evaluasi
+untuk mengganti model, corpus, atau query.
+
+## Dokumen Laporan
 
 ## Pengujian
 
