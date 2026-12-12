@@ -219,3 +219,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Milestone 4: basis data runtime sintetis dan indeks Chroma lokal (transkrip .md/.json/.csv tetap dilacak)
+data/runtime/
+docs/m4/transcripts/*.db
+results/chroma*/

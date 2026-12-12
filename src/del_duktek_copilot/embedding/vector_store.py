@@ -32,6 +32,14 @@ class PersistentVectorStore:
     def count(self) -> int:
         return int(self._collection.count())
 
+    @property
+    def dimension(self) -> int | None:
+        """Dimensi vektor tersimpan, atau None bila koleksi kosong."""
+        sample = self._collection.peek(1).get("embeddings")
+        if sample is None or len(sample) == 0:
+            return None
+        return len(sample[0])
+
     def upsert(
         self,
         ids: Sequence[str],
