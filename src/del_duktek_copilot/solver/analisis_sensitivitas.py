@@ -6,12 +6,8 @@ ukuran masalah (jumlah teknisi), sesuai kebutuhan Luaran #3 Milestone 2.
 
 import time
 import matplotlib.pyplot as plt
-import sys
-import os
-sys.path.append(os.path.dirname(__file__))
 
-from solver import backtracking_search, constraint_semua_shift_terisi
-from solver import backtracking_search, constraint_semua_shift_terisi
+from .solver import backtracking_search, constraint_semua_shift_terisi
 
 
 def uji_sensitivitas(jumlah_teknisi_list):

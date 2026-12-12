@@ -1,0 +1,161 @@
+"""Lapisan LLM: antarmuka netral + adapter Google Gemini (SDK resmi google-genai, gemini-2.5-flash)."""
+from __future__ import annotations
+
+import asyncio
+import os
+from dataclasses import dataclass, field
+from typing import Any, Optional, Protocol
+
+DEFAULT_MODEL = "gemini-2.5-flash"
+RETRYABLE_CODES = {429, 500, 503, 504}
+
+
+@dataclass
+class ToolSpec:
+    name: str
+    description: str
+    schema: dict  # JSON Schema parameter (dari server MCP atau definisi lokal)
+
+
+@dataclass
+class ToolCall:
+    name: str
+    args: dict
+    id: Optional[str] = None
+
+
+@dataclass
+class Message:
+    role: str  # "user" | "model" | "tool"
+    text: str = ""
+    tool_calls: list[ToolCall] = field(default_factory=list)
+    name: str = ""          # untuk role "tool"
+    response: Any = None    # untuk role "tool"
+    call_id: Optional[str] = None
+    raw: Any = None         # konten asli model (menjaga thought signature Gemini)
+
+
+@dataclass
+class LLMTurn:
+    text: str = ""
+    thoughts: str = ""
+    tool_calls: list[ToolCall] = field(default_factory=list)
+    raw: Any = None
+    finish_reason: str = ""
+    model_version: str = ""   # model yang BENAR-BENAR melayani (bisa berbeda dari yang diminta bila ada alias/rute otomatis)
+
+
+class LLM(Protocol):
+    async def generate(self, history: list[Message], tools: list[ToolSpec], system: str, allow_tools: bool = True) -> LLMTurn: ...
+
+
+class GeminiLLM:
+    def __init__(self, model: str = DEFAULT_MODEL, api_key: Optional[str] = None, client: Any = None,
+                 max_retries: int = 3, backoff_s: float = 2.0, temperature: float = 0.2, include_thoughts: bool = True):
+        if client is None:
+            from google import genai
+            key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+            if not key:
+                raise RuntimeError("Set GEMINI_API_KEY (atau GOOGLE_API_KEY) sebelum memakai GeminiLLM.")
+            client = genai.Client(api_key=key)
+        self.client, self.model = client, model
+        self.max_retries, self.backoff_s = max_retries, backoff_s
+        self.temperature, self.include_thoughts = temperature, include_thoughts
+
+    # ---- konversi ----
+    @staticmethod
+    def to_contents(history: list[Message]) -> list:
+        from google.genai import types
+
+        contents: list = []
+        pending_tool_parts: list = []
+
+        def flush():
+            nonlocal pending_tool_parts
+            if pending_tool_parts:
+                contents.append(types.Content(role="user", parts=pending_tool_parts))
+                pending_tool_parts = []
+
+        for m in history:
+            if m.role == "tool":
+                resp = m.response
+                payload = resp if isinstance(resp, dict) and ("error" in resp or "output" in resp) else {"output": resp}
+                pending_tool_parts.append(types.Part.from_function_response(name=m.name, response=payload))
+                continue
+            flush()
+            if m.role == "user":
+                contents.append(types.Content(role="user", parts=[types.Part(text=m.text)]))
+            elif m.raw is not None:
+                contents.append(m.raw)  # pertahankan konten asli (thought signature)
+            else:
+                parts = [types.Part(text=m.text)] if m.text else []
+                parts += [types.Part.from_function_call(name=c.name, args=c.args) for c in m.tool_calls]
+                contents.append(types.Content(role="model", parts=parts))
+        flush()
+        return contents
+
+    @staticmethod
+    def parse_response(resp: Any) -> LLMTurn:
+        turn = LLMTurn(model_version=str(getattr(resp, "model_version", None) or ""))
+        cands = getattr(resp, "candidates", None) or []
+        if not cands or cands[0].content is None:
+            fr = getattr(cands[0], "finish_reason", None) if cands else None
+            turn.finish_reason = f"kosong:{fr}" if cands else "tanpa_kandidat"
+            return turn
+        cand = cands[0]
+        turn.raw, turn.finish_reason = cand.content, str(cand.finish_reason or "")
+        texts, thoughts = [], []
+        for part in cand.content.parts or []:
+            if getattr(part, "function_call", None):
+                fc = part.function_call
+                turn.tool_calls.append(ToolCall(name=fc.name, args=dict(fc.args or {}), id=getattr(fc, "id", None)))
+            elif getattr(part, "text", None):
+                (thoughts if getattr(part, "thought", False) else texts).append(part.text)
+        turn.text, turn.thoughts = "".join(texts).strip(), "\n".join(thoughts).strip()
+        return turn
+
+    def _config(self, tools: list[ToolSpec], system: str, allow_tools: bool):
+        from google.genai import types
+
+        kwargs: dict = dict(
+            system_instruction=system,
+            temperature=self.temperature,
+            thinking_config=types.ThinkingConfig(include_thoughts=self.include_thoughts),
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),  # loop dikendalikan agen
+        )
+        if tools:
+            kwargs["tools"] = [types.Tool(function_declarations=[
+                types.FunctionDeclaration(name=t.name, description=t.description, parameters_json_schema=t.schema) for t in tools
+            ])]
+            if not allow_tools:
+                kwargs["tool_config"] = types.ToolConfig(function_calling_config=types.FunctionCallingConfig(mode="NONE"))
+        return types.GenerateContentConfig(**kwargs)
+
+    async def generate(self, history, tools, system, allow_tools=True) -> LLMTurn:
+        contents, config = self.to_contents(history), self._config(tools, system, allow_tools)
+        for attempt in range(self.max_retries + 1):
+            try:
+                resp = await self.client.aio.models.generate_content(model=self.model, contents=contents, config=config)
+                return self.parse_response(resp)
+            except Exception as exc:  # noqa: BLE001
+                code = getattr(exc, "code", None)
+                if code in RETRYABLE_CODES and attempt < self.max_retries:
+                    await asyncio.sleep(self.backoff_s * (2 ** attempt))
+                    continue
+                raise
+
+
+class ScriptedLLM:
+    """LLM palsu untuk menguji alur kontrol agen secara deterministik. BUKAN bukti kualitas model."""
+
+    def __init__(self, turns: list):
+        self._turns = list(turns)
+        self.calls: list[dict] = []
+
+    async def generate(self, history, tools, system, allow_tools=True) -> LLMTurn:
+        self.calls.append({"n_history": len(history), "tools": [t.name for t in tools], "allow_tools": allow_tools,
+                           "last": history[-1] if history else None})
+        if not self._turns:
+            raise AssertionError("ScriptedLLM kehabisan giliran")
+        t = self._turns.pop(0)
+        return t(history) if callable(t) else t

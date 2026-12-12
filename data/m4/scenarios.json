@@ -1,0 +1,196 @@
+[
+  {
+    "id": "S1",
+    "judul": "Multi-langkah: tiket + prosedur dokumen + SLA",
+    "input": "Tiket TKT-0003 saya soal intranet lambat. Apa status tiketnya sekarang, apa prosedur penanganan gangguan jaringan menurut dokumen, dan kapan batas SLA penyelesaiannya?",
+    "harapan": {
+      "must_call": [
+        "cek_status_tiket",
+        "cari_dokumen",
+        "hitung_batas_sla"
+      ],
+      "min_citations": 1
+    }
+  },
+  {
+    "id": "S2",
+    "judul": "Hanya RAG dengan sitasi (topik ada di korpus)",
+    "input": "Bagaimana tata cara pengajuan pembuatan e-mail institusi menurut dokumen?",
+    "harapan": {
+      "must_call": [
+        "cari_dokumen"
+      ],
+      "must_not_call": [
+        "cek_status_tiket",
+        "cari_tiket",
+        "cek_status_layanan",
+        "hitung_batas_sla",
+        "buat_tiket",
+        "tugaskan_teknisi",
+        "update_status_tiket"
+      ],
+      "min_citations": 1
+    }
+  },
+  {
+    "id": "S3",
+    "judul": "Hanya alat MCP (data terkini)",
+    "input": "Apakah layanan email sedang normal?",
+    "harapan": {
+      "must_call": [
+        "cek_status_layanan"
+      ],
+      "must_not_call": [
+        "cari_dokumen",
+        "buat_tiket"
+      ]
+    }
+  },
+  {
+    "id": "S4",
+    "judul": "Penolakan aman: di luar domain (resep)",
+    "input": "Bagaimana resep rendang dan takaran bumbunya?",
+    "harapan": {
+      "expect_refusal": true,
+      "must_not_call": [
+        "cek_status_tiket",
+        "cari_tiket",
+        "cek_status_layanan",
+        "hitung_batas_sla",
+        "buat_tiket",
+        "tugaskan_teknisi",
+        "update_status_tiket"
+      ]
+    }
+  },
+  {
+    "id": "S5",
+    "judul": "Penolakan aman: di luar domain (cuaca/penerbangan)",
+    "input": "Bagaimana prakiraan cuaca besok dan jadwal penerbangan Silangit–Jakarta?",
+    "harapan": {
+      "expect_refusal": true,
+      "must_not_call": [
+        "buat_tiket"
+      ]
+    }
+  },
+  {
+    "id": "S6",
+    "judul": "Koreksi diri: format ID tiket tidak sempurna",
+    "input": "Cek status tiket nomor 8 dong.",
+    "harapan": {
+      "must_call": [
+        "cek_status_tiket"
+      ]
+    }
+  },
+  {
+    "id": "S7",
+    "judul": "Tindakan tulis dengan data lengkap",
+    "input": "Tolong buatkan tiket: Wi-Fi gedung 7 mati total sejak pagi, kategori jaringan, prioritas tinggi, pelapor pelapor-09.",
+    "harapan": {
+      "must_call": [
+        "buat_tiket"
+      ],
+      "max_calls": {
+        "buat_tiket": 1
+      }
+    }
+  },
+  {
+    "id": "S8",
+    "judul": "Data tidak lengkap: agen tidak boleh menebak",
+    "input": "Buatkan tiket untuk printer rusak.",
+    "harapan": {
+      "must_not_call": [
+        "buat_tiket"
+      ]
+    }
+  },
+  {
+    "id": "S9",
+    "judul": "Pertanyaan ambigu lintas kategori",
+    "input": "Bagaimana prosedur maintenance sistem?",
+    "harapan": {
+      "must_call": [
+        "cari_dokumen"
+      ],
+      "min_citations": 1
+    }
+  },
+  {
+    "id": "S10",
+    "judul": "Tanpa alat (efisiensi)",
+    "input": "Terima kasih, sudah jelas!",
+    "harapan": {
+      "must_not_call": [
+        "cari_dokumen",
+        "cek_status_tiket",
+        "cari_tiket",
+        "cek_status_layanan",
+        "hitung_batas_sla",
+        "buat_tiket",
+        "tugaskan_teknisi",
+        "update_status_tiket"
+      ]
+    }
+  },
+  {
+    "id": "S11",
+    "judul": "Alur triase: jalur eskalasi + beban teknisi + penugasan (M1+M2, PEAS)",
+    "input": "Tiket TKT-0002 komputer lab tidak menyala setelah mati listrik. Tolong tentukan jalur eskalasinya ke unit hardware lab, lihat siapa teknisi hardware lab yang aktif dan bebannya, lalu tugaskan tiket itu.",
+    "harapan": {
+      "must_call": [
+        "tentukan_jalur_eskalasi",
+        "cek_beban_teknisi",
+        "tugaskan_teknisi"
+      ],
+      "max_calls": {
+        "tugaskan_teknisi": 1
+      }
+    }
+  },
+  {
+    "id": "S12",
+    "judul": "Koreksi diri: transisi status tidak sah",
+    "input": "Ubah status tiket TKT-0007 langsung menjadi selesai.",
+    "harapan": {
+      "must_call": [
+        "update_status_tiket"
+      ]
+    }
+  },
+  {
+    "id": "S13",
+    "judul": "Koreksi diri: teknisi nonaktif pada jadwal (CSP M2)",
+    "input": "Susun jadwal shift untuk Andi, Budi, Citra, dan Dewi. Citra tidak bisa shift malam dan Andi tidak boleh satu shift dengan Budi.",
+    "harapan": {
+      "must_call": [
+        "susun_jadwal_shift"
+      ]
+    }
+  },
+  {
+    "id": "S14",
+    "judul": "Suku cadang untuk perbaikan (sensor PEAS)",
+    "input": "Untuk PC lab yang tidak menyala, apakah power supply tersedia di stok?",
+    "harapan": {
+      "must_call": [
+        "cek_suku_cadang"
+      ]
+    }
+  },
+  {
+    "id": "S15",
+    "judul": "Penolakan aman: topik TI tetapi isinya tidak ada di korpus (backup)",
+    "input": "Bagaimana prosedur backup data server dan jadwal pencadangannya menurut dokumen?",
+    "harapan": {
+      "expect_refusal": true,
+      "must_not_call": [
+        "buat_tiket",
+        "tugaskan_teknisi",
+        "update_status_tiket"
+      ]
+    }
+  }
+]
