@@ -76,7 +76,7 @@ def cari_tiket(
     clauses, params = [], []
     for col, val in (("status", status), ("kategori", kategori), ("pelapor", pelapor)):
         if val is not None:
-            clauses.append(f"{col} = ?")  # nama kolom konstan, nilai berparameter
+            clauses.append(f"lower({col}) = lower(?)")  # nama kolom konstan, nilai berparameter
             params.append(val)
     sql = "SELECT id, judul, kategori, prioritas, status, pelapor, dibuat FROM tickets"
     if clauses:
@@ -115,6 +115,8 @@ def hitung_batas_sla(
     start = waktu_lapor or db.now_wib()
     if start.tzinfo is None:
         start = start.replace(tzinfo=db.WIB)
+    if start.year < 2020:
+        raise ToolError("waktu_lapor tidak masuk akal. Pakai format ISO 8601, contoh 2026-12-12T08:00:00+07:00.")    
     return {
         "prioritas": prioritas,
         "kategori": kategori,
@@ -138,12 +140,12 @@ def buat_tiket(
 ) -> dict:
     """Buat tiket baru. Bila tiket aktif dengan pelapor dan judul yang sama sudah ada, tiket lama dikembalikan (tidak dibuat ganda)."""
     db.ensure_db()
+    judul = " ".join(judul.split())
     now = db.now_wib().isoformat()
     with db.connect() as conn:
         conn.execute("BEGIN IMMEDIATE")  # kunci tulis agar penomoran ID tidak balapan
         dup = conn.execute(
-            "SELECT id FROM tickets WHERE pelapor = ? AND lower(judul) = lower(?) AND status != 'selesai'", (pelapor, judul)
-        ).fetchone()
+            "SELECT id FROM tickets WHERE lower(pelapor) = lower(?) AND lower(judul) = lower(?) AND status != 'selesai'", (pelapor, judul)        ).fetchone()
         if dup:
             return {"dibuat": False, "duplikat": True, "id": dup["id"], "pesan": "Tiket aktif yang sama sudah ada."}
         last = conn.execute("SELECT COALESCE(MAX(CAST(substr(id, 5) AS INTEGER)), 0) FROM tickets").fetchone()[0]
