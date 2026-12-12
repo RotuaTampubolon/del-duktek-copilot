@@ -205,19 +205,18 @@ def test_beban_teknisi_only_lists_active_technicians_with_active_tickets(tmp_db)
     r = run(call("cek_beban_teknisi", {}, expect_error=False)).structured_content
     beban = {t["nama"]: t["tiket_aktif"] for t in r["teknisi"]}
     assert "Dewi" not in beban                                           # nonaktif
-    assert beban == {"Andi": 2, "Budi": 1, "Citra": 0, "Eka": 0}        # TKT-0006 (Citra) sudah selesai
+    assert beban == {"Andi": 0, "Budi": 0, "Citra": 0, "Eka": 0, "Fajar": 2, "Gita": 1, "Hana": 0}
     r = run(call("cek_beban_teknisi", {"unit": "jaringan"}, expect_error=False)).structured_content
-    assert [t["nama"] for t in r["teknisi"]] == ["Budi", "Andi"]         # beban terendah lebih dulu
+    assert [t["nama"] for t in r["teknisi"]] == ["Gita", "Fajar"]
 
 
 def test_tugaskan_picks_least_loaded_and_is_idempotent(tmp_db):
     a = run(call("tugaskan_teknisi", {"ticket_id": "TKT-0002", "unit": "jaringan"}, expect_error=False)).structured_content
-    assert a["ditugaskan"] is True and a["teknisi"] == "Budi" and a["beban_sebelum_penugasan"] == 1   # Budi 1 < Andi 2
+    assert a["ditugaskan"] is True and a["teknisi"] == "Gita" and a["beban_sebelum_penugasan"] == 1   # Gita 1 < Fajar 2
     b = run(call("tugaskan_teknisi", {"ticket_id": "TKT-0002", "unit": "hardware_lab"}, expect_error=False)).structured_content
-    assert b["ditugaskan"] is False and b["teknisi"] == "Budi"          # penugasan lama dipertahankan
+    assert b["ditugaskan"] is False and b["teknisi"] == "Gita"
     nxt = run(call("tugaskan_teknisi", {"ticket_id": "TKT-0007", "unit": "jaringan"}, expect_error=False)).structured_content
-    assert nxt["teknisi"] == "Andi"                                      # Budi 2 = Andi 2: seri diputus urut nama
-
+    assert nxt["teknisi"] == "Fajar"                                     # Gita 2 = Fajar 2: seri diputus urut nama
 
 def test_tugaskan_rejects_finished_ticket_and_empty_unit(tmp_db):
     r = run(call("tugaskan_teknisi", {"ticket_id": "TKT-0004", "unit": "jaringan"}, expect_error=True))

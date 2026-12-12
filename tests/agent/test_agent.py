@@ -213,12 +213,12 @@ def test_triage_flow_uses_peas_tools_in_sequence(tmp_db):
         T(("tentukan_jalur_eskalasi", {"unit": "hardware_lab"}), ("cek_beban_teknisi", {"unit": "hardware_lab"})),
         T(("tugaskan_teknisi", {"ticket_id": "TKT-0002", "unit": "hardware_lab"})),
         T(("update_status_tiket", {"ticket_id": "TKT-0002", "status_baru": "diproses"})),
-        LLMTurn(text="TKT-0002 ditugaskan ke Citra (hardware lab) dan kini diproses; estimasi eskalasi 47 menit."),
+        LLMTurn(text="TKT-0002 ditugaskan ke Andi (hardware lab) dan kini diproses; estimasi eskalasi 47 menit."),
     ])
     names = [s.action["name"] for s in res.steps]
     assert names == ["tentukan_jalur_eskalasi", "cek_beban_teknisi", "tugaskan_teknisi", "update_status_tiket"]
     assert res.steps[0].observation["total_menit"] == 47
-    assert res.steps[2].observation["teknisi"] == "Citra" and res.steps[3].observation["status"] == "diproses"
+    assert res.steps[2].observation["teknisi"] == "Andi" and res.steps[3].observation["status"] == "diproses"
     assert not any(s.is_error for s in res.steps) and res.grounding_ok
 
 
