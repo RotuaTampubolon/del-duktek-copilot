@@ -9,9 +9,11 @@ Proyek ini dikembangkan untuk mata kuliah **10S3001 - Artificial Intelligence**
 di Program Studi Sarjana Sistem Informasi, Institut Teknologi Del, Semester
 Gasal 2026/2027.
 
-> **Status branch `main`:** Milestone 1 dan Milestone 2 tersedia. Fitur
-> knowledge base dan vector search Milestone 3 dikembangkan pada branch fitur
-> terpisah dan belum menjadi bagian dari isi branch `main` ini.
+> **Status:** Milestone 1 sampai 3 sudah berada di `main`. Milestone 4 (agen
+> ReAct, server MCP, jawaban ber-sumber) dikembangkan pada branch
+> `feature/m4-agent-pipeline` dan ditandai `v0.4-milestone4` setelah digabung.
+> Seluruh hasil eksperimen yang dilaporkan harus berasal dari eksekusi nyata
+> (lihat [`docs/m4/`](docs/m4/)).
 
 ## Daftar Isi
 
@@ -24,11 +26,13 @@ Gasal 2026/2027.
 - [Instalasi](#instalasi)
 - [Menjalankan Program](#menjalankan-program)
 - [Semantic Retrieval (Milestone 3)](#semantic-retrieval-milestone-3)
+- [Agen ReAct dan Server MCP (Milestone 4)](#agen-react-dan-server-mcp-milestone-4)
 - [Pengujian](#pengujian)
 - [Penjelasan Modul](#penjelasan-modul)
 - [Status Milestone](#status-milestone)
 - [Rencana Pengembangan](#rencana-pengembangan)
 - [Dokumentasi](#dokumentasi)
+- [Kontribusi](#kontribusi)
 - [Lisensi](#lisensi)
 
 ## Latar Belakang
@@ -87,17 +91,18 @@ Modul solver menyediakan:
 
 ### Milestone 3: Knowledge Base
 
-Milestone 3 sedang dikembangkan pada branch fitur. Rancangan tahap ini
-mencakup:
-
-- Preprocessing dan chunking dokumen referensi.
+- Preprocessing dan chunking dokumen referensi (114 chunk pada korpus M3).
 - Evaluasi model embedding multibahasa.
-- Semantic retrieval.
-- Persistent vector storage.
-- Integrasi ChromaDB.
+- Semantic retrieval dengan ChromaDB persisten (cosine).
+- Benchmark Recall@k, MRR, nDCG, dan kalibrasi ambang OOD.
 
-Komponen Milestone 3 tidak boleh dianggap tersedia pada `main` kecuali file
-dan dependency terkait sudah digabungkan ke branch ini.
+### Milestone 4: Agen Enterprise
+
+- Agen ReAct (Thought, Action, Observation) dengan koreksi diri dan pemutus loop.
+- Server FastMCP dengan 11 alat bervalidasi ketat, selaras dengan aktuator
+  dan sensor PEAS Tugas 1 (tiket, teknisi, eskalasi M1, jadwal M2, suku cadang).
+- Retrieval hibrida (dense + BM25) dengan gerbang penolakan.
+- Jawaban dengan sitasi yang diverifikasi terhadap chunk yang benar-benar diambil.
 
 ## Struktur Repository
 
@@ -105,26 +110,22 @@ Struktur branch `main` saat ini:
 
 ```text
 del-duktek-copilot/
-├── .gitignore
-├── .python-version
-├── LICENSE
-├── README.md
-├── pyproject.toml
-├── uv.lock
+├── pyproject.toml, uv.lock, .python-version, LICENSE, README.md
+├── data/
+│   ├── processed/corpus_chunks.jsonl        # korpus M3
+│   ├── evaluation/                          # query ground truth M3 (+ draf v2)
+│   └── m4/scenarios.json                    # 15 skenario uji agen
 ├── docs/
-│   └── analisis-sensitivitas.png
-├── src/
-│   ├── __init__.py
-│   ├── del_duktek_copilot/
-│   │   └── __init__.py
-│   ├── search/
-│   │   ├── __init__.py
-│   │   └── baseline_search.py
-│   └── solver/
-│       ├── solver.py
-│       └── analisis_sensitivitas.py
-└── tests/
-    └── test_solver.py
+│   ├── analisis-sensitivitas.png
+│   ├── semantic-retrieval-benchmark.md
+│   └── m4/                                  # arsitektur, temuan audit, transkrip
+├── scripts/                                 # verify_index, run_scenarios, chat
+├── src/del_duktek_copilot/
+│   ├── search/                              # M1: UCS dan A*
+│   ├── solver/                              # M2: CSP (AC-3, backtracking, MRV)
+│   ├── embedding/, knowledge_base/          # M3: embedding, ChromaDB, retrieval, hibrida
+│   └── agent/                               # M4: agent_core, mcp_server, grounding, llm, db
+└── tests/                                   # unit/, agent/, M1 dan M2
 ```
 
 ## Teknologi
@@ -193,7 +194,7 @@ Jika muncul error `Access is denied` pada Windows:
 ### Menjalankan baseline search
 
 ```bash
-uv run python src/search/baseline_search.py
+uv run python -m del_duktek_copilot.search.baseline_search
 ```
 
 Contoh ini membangun graf studi kasus eskalasi dan menampilkan:
@@ -206,7 +207,7 @@ Contoh ini membangun graf studi kasus eskalasi dan menampilkan:
 ### Menjalankan business constraint solver
 
 ```bash
-uv run python src/solver/solver.py
+uv run python -m del_duktek_copilot.solver.solver
 ```
 
 Program tersebut menjalankan contoh penjadwalan teknisi dengan constraint:
@@ -218,7 +219,7 @@ Program tersebut menjalankan contoh penjadwalan teknisi dengan constraint:
 ### Menjalankan analisis sensitivitas
 
 ```bash
-uv run python src/solver/analisis_sensitivitas.py
+uv run python -m del_duktek_copilot.solver.analisis_sensitivitas
 ```
 
 Output analisis dapat berupa data atau visualisasi performa solver sesuai
@@ -260,7 +261,33 @@ dan artefak JSON di
 Jangan mengisi hasil benchmark secara manual; ulangi indexing dan evaluasi
 untuk mengganti model, corpus, atau query.
 
-## Dokumen Laporan
+## Agen ReAct dan Server MCP (Milestone 4)
+
+Rancangan, keputusan teknis, dan pemetaan rubrik ada di
+[`docs/m4/arsitektur-agen.md`](docs/m4/arsitektur-agen.md). Temuan audit M1 sampai M3
+yang memengaruhi M4 ada di [`docs/m4/temuan-audit.md`](docs/m4/temuan-audit.md).
+
+Prasyarat: indeks ChromaDB M3 pada `results/chroma-e5-large/` (koleksi `duktek-corpus`)
+dan kunci API Gemini pada variabel lingkungan (jangan di-commit):
+
+```bash
+export GEMINI_API_KEY=...
+# 1. Bukti persistensi indeks (jalankan dua kali: sebelum dan sesudah restart terminal/komputer)
+uv run python scripts/verify_index.py --persist-dir results/chroma-e5-large \
+    --collection duktek-corpus --expected-count 114 --embed-model intfloat/multilingual-e5-large \
+    | tee docs/m4/transcripts/verifikasi_indeks.txt
+# 2. Ablasi retrieval: dense saja vs hibrida
+uv run python -m del_duktek_copilot.knowledge_base.hybrid_eval --storage results/chroma-e5-large \
+    --queries data/evaluation/retrieval_queries.jsonl --output results/hybrid-eval.json
+# 3. Skenario uji agen dengan Gemini asli (transkrip tersimpan di docs/m4/transcripts/)
+uv run python scripts/run_scenarios.py --persist-dir results/chroma-e5-large --collection duktek-corpus
+# 4. Demo interaktif
+uv run python scripts/chat.py --persist-dir results/chroma-e5-large --collection duktek-corpus
+```
+
+Model embedding untuk query HARUS sama dengan model saat indexing. Aplikasi menolak
+berjalan bila koleksi kosong atau dimensi vektor berbeda (768 untuk e5-base, 1024 untuk e5-large).
+Data tiket, teknisi, SLA, dan suku cadang pada demo bersifat SINTETIS (placeholder), bukan data resmi IT Del.
 
 ## Pengujian
 
@@ -273,7 +300,7 @@ uv run pytest
 Jalankan test solver secara terfokus:
 
 ```bash
-uv run pytest tests/test_solver.py -v
+uv run pytest tests/test_solver.py tests/test_baseline_search.py -v
 ```
 
 Sebelum membuat commit, periksa whitespace pada perubahan:
@@ -288,7 +315,7 @@ klaim berhasil.
 
 ## Penjelasan Modul
 
-### `src/search/baseline_search.py`
+### `src/del_duktek_copilot/search/baseline_search.py`
 
 Berisi:
 
@@ -299,7 +326,7 @@ Berisi:
 
 Bobot edge pada graf merepresentasikan estimasi waktu penanganan dalam menit.
 
-### `src/solver/solver.py`
+### `src/del_duktek_copilot/solver/solver.py`
 
 Berisi:
 
@@ -309,7 +336,7 @@ Berisi:
 - Fungsi `backtracking_search()`.
 - Heuristik `pilih_variabel_mrv()`.
 
-### `src/solver/analisis_sensitivitas.py`
+### `src/del_duktek_copilot/solver/analisis_sensitivitas.py`
 
 Berisi analisis perubahan performa solver berdasarkan ukuran atau konfigurasi
 masalah dan menghasilkan visualisasi yang disimpan di folder `docs/`.
@@ -320,38 +347,24 @@ masalah dan menghasilkan visualisasi yang disimpan di folder `docs/`.
 |---|---|---|
 | Milestone 1 | Selesai | Problem framing, PEAS, UCS, dan A* |
 | Milestone 2 | Selesai | CSP, AC-3, backtracking, dan analisis sensitivitas |
-| Milestone 3 | Pengembangan terpisah | Knowledge base, embedding, dan vector search |
-| Milestone 4 | Belum dimulai | Pipeline LLM, RAG, dan MCP |
+| Milestone 3 | Selesai (digabung via PR #1) | Knowledge base, embedding, dan vector search |
+| Milestone 4 | Kode dan tes selesai; bukti eksekusi Gemini menunggu dijalankan | Agen ReAct, server MCP, jawaban ber-sumber |
 | Milestone 5 | Belum dimulai | Prototype web interaktif |
 
 ## Rencana Pengembangan
 
-Tahap berikutnya direncanakan sebagai berikut:
-
-1. Menggabungkan preprocessing corpus ke branch integrasi.
-2. Menambahkan dependency embedding setelah desain disetujui.
-3. Menjalankan evaluasi `multilingual-e5-base` dan MiniLM dengan query dan
-   relevance labels yang ditinjau manusia.
-4. Memilih model berdasarkan Recall@K, MRR, nDCG, latency, dan kebutuhan
-   resource.
-5. Menambahkan persistent vector storage.
-6. Mengembangkan retrieval sebagai bagian dari pipeline RAG.
-7. Menyediakan antarmuka penggunaan untuk petugas Duktek.
-
-Model embedding tidak boleh dinyatakan terbaik hanya berdasarkan popularitas
-atau ukuran model. Keputusan harus didukung hasil benchmark yang dapat
-direproduksi.
+1. Menjalankan skenario M4 dengan Gemini asli dan melampirkan transkrip.
+2. Memperluas dan meninjau manusia query evaluasi (draf v2 tersedia), memisahkan set kalibrasi dan set uji.
+3. Mengekstrak ulang dokumen korpus yang teksnya kosong (SOP backup dan SOP jaringan BPBD DIY) dengan OCR.
+4. Milestone 5: prototype web interaktif.
 
 ## Dokumentasi
 
-Dokumen yang tersedia pada branch `main`:
-
 - [Analisis sensitivitas solver](docs/analisis-sensitivitas.png)
-- [LICENSE](LICENSE)
-- [pyproject.toml](pyproject.toml)
-
-Dokumentasi Milestone 3 berada pada branch fitur terkait dan baru dapat
-dirujuk dari `main` setelah branch tersebut digabungkan.
+- [Benchmark semantic retrieval M3](docs/semantic-retrieval-benchmark.md)
+- [Arsitektur agen M4](docs/m4/arsitektur-agen.md)
+- [Temuan audit](docs/m4/temuan-audit.md)
+- [LICENSE](LICENSE) dan [pyproject.toml](pyproject.toml)
 
 ## Kontribusi
 
