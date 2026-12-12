@@ -41,8 +41,25 @@ Pengaman: `max_steps=8`, `max_tool_errors=3`, `max_repeats=2` (panggilan identik
 
 ## Batas pembuktian
 
-- Terbukti oleh tes otomatis (139 tes): validasi alat, perilaku alat PEAS, mekanika agen dengan LLM skrip, persistensi dan
+- Terbukti oleh tes otomatis (169 tes): validasi alat, perilaku alat PEAS, mekanika agen dengan LLM skrip, persistensi dan
   pemeriksaan dimensi pada ChromaDB nyata (termasuk proses Python baru), logika fusi dan gerbang.
 - Belum terbukti (perlu dijalankan di mesin dengan indeks, model embedding, dan kunci API): kualitas penalaran Gemini,
   recall dan penolakan OOD dengan embedding e5 nyata, serta 15 skenario pada `data/m4/scenarios.json`.
 - Data tiket, teknisi, SLA, dan stok bersifat sintetis. Korpus berupa SOP institusi lain, bukan SOP resmi IT Del.
+
+## Tinjauan 11 Alat MCP
+
+### Diperbaiki
+| Temuan | Perbaikan |
+|---|---|
+| Beda kapital pelapor atau spasi ganda membuat tiket ganda | Normalisasi judul, perbandingan tidak peka kapital |
+| Pencarian pelapor peka huruf besar | Perbandingan dengan lower() |
+| waktu_lapor=0 diterima sebagai tahun 1970 | Waktu sebelum 2020 ditolak dengan petunjuk format |
+| Unit Andi dan Budi tidak sesuai Milestone 2 | Dipindah ke hardware_lab; ditambah Fajar, Gita, Hana |
+
+### Keterbatasan
+- tugaskan_teknisi tidak memeriksa kecocokan kategori tiket dengan unit, dan tidak mengubah status.
+- update_status_tiket mengizinkan "diproses" tanpa teknisi.
+- susun_jadwal_shift tidak menyimpan jadwal; aturan M2 harus dikirim sebagai argumen.
+- Belum ada alat untuk mengubah prioritas/kategori tiket atau mengirim notifikasi, padahal keduanya tercantum pada aktuator PEAS Tugas 1.
+- Data tiket, teknisi, SLA, dan stok bersifat sintetis.

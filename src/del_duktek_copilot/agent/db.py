@@ -70,20 +70,21 @@ _SLA_PLACEHOLDER = {"kritis": (1, 4), "tinggi": (2, 8), "sedang": (4, 24), "rend
 
 _SEED_TICKETS = [
     # (id, judul, deskripsi, kategori, prioritas, status, pelapor, dibuat, unit, teknisi)
-    ("TKT-0001", "Internet asrama putus-putus", "Koneksi Wi-Fi asrama putus tiap beberapa menit sejak pagi.", "jaringan", "tinggi", "diproses", "pelapor-01", "2026-11-02T08:15:00+07:00", "jaringan", "Andi"),
+    ("TKT-0001", "Internet asrama putus-putus", "Koneksi Wi-Fi asrama putus tiap beberapa menit sejak pagi.", "jaringan", "tinggi", "diproses", "pelapor-01", "2026-11-02T08:15:00+07:00", "jaringan", "Fajar"),
     ("TKT-0002", "Komputer lab tidak menyala", "PC lab 3 nomor 12 tidak menyala setelah mati listrik.", "perangkat", "sedang", "baru", "pelapor-02", "2026-11-03T09:40:00+07:00", None, None),
-    ("TKT-0003", "Intranet sangat lambat", "Akses portal intranet lambat sekali pada jam kerja.", "jaringan", "sedang", "diproses", "pelapor-03", "2026-11-04T10:05:00+07:00", "jaringan", "Andi"),
+    ("TKT-0003", "Intranet sangat lambat", "Akses portal intranet lambat sekali pada jam kerja.", "jaringan", "sedang", "diproses", "pelapor-03", "2026-11-04T10:05:00+07:00", "jaringan", "Fajar"),
     ("TKT-0004", "Permintaan pembuatan email dosen baru", "Mohon dibuatkan akun email untuk dosen baru.", "email", "rendah", "selesai", "pelapor-04", "2026-11-04T13:20:00+07:00", None, None),
     ("TKT-0005", "Backup data server prodi gagal", "Job backup mingguan server prodi berhenti dengan galat kapasitas.", "backup", "tinggi", "menunggu_pengguna", "pelapor-05", "2026-11-05T07:50:00+07:00", None, None),
     ("TKT-0006", "Printer ruang dosen tidak terdeteksi", "Printer tidak muncul di daftar perangkat.", "perangkat", "rendah", "selesai", "pelapor-01", "2026-11-05T14:10:00+07:00", "hardware_lab", "Citra"),
     ("TKT-0007", "Laporan helpdesk tidak tercatat", "Formulir helpdesk terkirim tetapi tidak muncul di daftar laporan.", "helpdesk", "sedang", "baru", "pelapor-06", "2026-11-06T11:30:00+07:00", None, None),
-    ("TKT-0008", "Jaringan gedung 9 mati total", "Seluruh titik jaringan di gedung 9 tidak ada sinyal.", "jaringan", "kritis", "diproses", "pelapor-07", "2026-11-06T15:45:00+07:00", "jaringan", "Budi"),
+    ("TKT-0008", "Jaringan gedung 9 mati total", "Seluruh titik jaringan di gedung 9 tidak ada sinyal.", "jaringan", "kritis", "diproses", "pelapor-07", "2026-11-06T15:45:00+07:00", "jaringan", "Gita"),
 ]
 # Teknisi memakai nama yang sama dengan variabel CSP Milestone 2 (Andi, Budi, Citra, Dewi). DATA SINTETIS.
 _SEED_TECHNICIANS = [
-    ("Andi", "jaringan", 1), ("Budi", "jaringan", 1),
+    ("Andi", "hardware_lab", 1), ("Budi", "hardware_lab", 1),
     ("Citra", "hardware_lab", 1), ("Dewi", "hardware_lab", 0),
-    ("Eka", "perangkat_mahasiswa", 1),
+    ("Eka", "perangkat_mahasiswa", 1), ("Hana", "perangkat_mahasiswa", 1),
+    ("Fajar", "jaringan", 1), ("Gita", "jaringan", 1),
 ]
 # Stok suku cadang sintetis (bukan inventaris resmi).
 _SEED_PARTS = [
