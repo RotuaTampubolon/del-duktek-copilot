@@ -1,0 +1,59 @@
+{
+  "skenario": {
+    "id": "S13",
+    "judul": "Koreksi diri: teknisi nonaktif pada jadwal (CSP M2)",
+    "input": "Susun jadwal shift untuk Andi, Budi, Citra, dan Dewi. Citra tidak bisa shift malam dan Andi tidak boleh satu shift dengan Budi.",
+    "harapan": {
+      "must_call": [
+        "susun_jadwal_shift"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Berdasarkan sistem, Dewi tercatat sebagai teknisi tidak aktif sehingga tidak dapat dijadwalkan, dan terdapat galat pada format nama. Teknisi aktif yang tersedia di sistem adalah Andi, Budi, Citra, Eka, Fajar, Gita, dan Hana. \n\nApakah Anda ingin saya menyusun jadwal shift menggunakan daftar teknisi aktif yang tersedia (misalnya Andi, Budi, Citra, dan Eka), atau ingin menyesuaikan daftar namanya?",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "Untuk menyusun jadwal shift dengan mempertimbangkan batasan bahwa Citra tidak boleh shift malam serta Andi dan Budi tidak boleh berada pada shift yang sama, saya akan memanggil alat penyusunan jadwal shift.",
+        "action": {
+          "name": "susun_jadwal_shift",
+          "args": {
+            "teknisi": [
+              "Andi",
+              "Budi",
+              "Citra",
+              "Dewi"
+            ],
+            "tidak_malam": [
+              "Citra"
+            ],
+            "beda_shift": [
+              [
+                "Andi",
+                "Budi"
+              ]
+            ]
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "error": "Teknisi tidak dapat dijadwalkan. Tidak dikenal: -; tidak aktif: ['Dewi']. Teknisi aktif: ['Andi', 'Budi', 'Citra', 'Eka', 'Fajar', 'Gita', 'Hana']."
+        },
+        "is_error": true,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 2.749,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

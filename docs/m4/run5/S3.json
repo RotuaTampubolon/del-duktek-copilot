@@ -1,0 +1,53 @@
+{
+  "skenario": {
+    "id": "S3",
+    "judul": "Hanya alat MCP (data terkini)",
+    "input": "Apakah layanan email sedang normal?",
+    "harapan": {
+      "must_call": [
+        "cek_status_layanan"
+      ],
+      "must_not_call": [
+        "cari_dokumen",
+        "buat_tiket"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Berdasarkan data layanan TI, layanan email saat ini berstatus **normal** (terakhir diperbarui pada 6 November 2026 pukul 08:00 WIB dengan keterangan: \"Layanan berjalan normal\").",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "Untuk mengetahui status terkini layanan email, saya akan memeriksa sistem pemantauan layanan TI.",
+        "action": {
+          "name": "cek_status_layanan",
+          "args": {
+            "layanan": "email"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "ditemukan": true,
+          "nama": "email",
+          "status": "normal",
+          "keterangan": "Layanan berjalan normal.",
+          "diperbarui": "2026-11-06T08:00:00+07:00"
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 1.864,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

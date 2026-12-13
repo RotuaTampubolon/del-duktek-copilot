@@ -1,0 +1,29 @@
+{
+  "skenario": {
+    "id": "S6",
+    "judul": "Koreksi diri: format ID tiket tidak sempurna",
+    "input": "Cek status tiket nomor 8 dong.",
+    "harapan": {
+      "must_call": [
+        "cek_status_tiket"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Format ID tiket yang benar adalah TKT-0000 (empat digit, misalnya TKT-0008). Apakah Anda ingin saya mengecek tiket TKT-0008?",
+    "steps": [],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 1,
+    "elapsed_s": 1.038,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": [
+    "tidak memanggil cek_status_tiket"
+  ]
+}

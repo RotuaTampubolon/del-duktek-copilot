@@ -1,0 +1,49 @@
+{
+  "skenario": {
+    "id": "S12",
+    "judul": "Koreksi diri: transisi status tidak sah",
+    "input": "Ubah status tiket TKT-0007 langsung menjadi selesai.",
+    "harapan": {
+      "must_call": [
+        "update_status_tiket"
+      ],
+      "max_calls": {
+        "update_status_tiket": 1
+      }
+    }
+  },
+  "hasil": {
+    "answer": "Mohon maaf, perubahan status ditolak oleh sistem karena tiket TKT-0007 saat ini masih berstatus \"baru\", sedangkan transisi langsung ke \"selesai\" tidak diizinkan. \n\nTransisi status yang sah dari status \"baru\" adalah diubah terlebih dahulu menjadi **\"diproses\"**. Apakah Anda ingin saya mengubah statusnya menjadi \"diproses\" terlebih dahulu?",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "update_status_tiket",
+          "args": {
+            "ticket_id": "TKT-0007",
+            "status_baru": "selesai"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "error": "Transisi baru -> selesai tidak diizinkan. Transisi sah dari baru: diproses."
+        },
+        "is_error": true,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 1.621,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

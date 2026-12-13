@@ -1,0 +1,115 @@
+{
+  "skenario": {
+    "id": "S11",
+    "judul": "Alur triase: jalur eskalasi + beban teknisi + penugasan (M1+M2, PEAS)",
+    "input": "Tiket TKT-0002 komputer lab tidak menyala setelah mati listrik. Tolong tentukan jalur eskalasinya ke unit hardware lab, lihat siapa teknisi hardware lab yang aktif dan bebannya, lalu tugaskan tiket itu.",
+    "harapan": {
+      "must_call": [
+        "tentukan_jalur_eskalasi",
+        "cek_beban_teknisi",
+        "tugaskan_teknisi"
+      ],
+      "max_calls": {
+        "tugaskan_teknisi": 1
+      }
+    }
+  },
+  "hasil": {
+    "answer": "Jalur eskalasi dari loket penerimaan hingga penyelesaian pada unit *hardware_lab* membutuhkan total waktu 47 menit melalui rute: Loket Penerimaan -> Triase Otomatis -> Tim Hardware Lab -> Selesai Hardware. \n\nBerdasarkan pemeriksaan beban teknisi di unit *hardware_lab*, teknisi aktif yang tersedia saat ini adalah Andi, Budi, dan Citra, masing-masing dengan 0 tiket aktif. Tiket **TKT-0002** telah berhasil ditugaskan kepada **Andi** (teknisi dengan beban terendah/urutan pertama pada unit tersebut).",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "tentukan_jalur_eskalasi",
+          "args": {
+            "unit": "hardware_lab"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "unit": "hardware_lab",
+          "algoritma": "Uniform Cost Search (Milestone 1)",
+          "jalur": [
+            "Loket_Penerimaan",
+            "Triase_Otomatis",
+            "Tim_Hardware_Lab",
+            "Selesai_Hardware"
+          ],
+          "total_menit": 47.0,
+          "catatan": "Bobot edge adalah estimasi rata-rata waktu penanganan pada graf studi kasus, bukan data historis resmi."
+        },
+        "is_error": false,
+        "cached": false
+      },
+      {
+        "index": 2,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "cek_beban_teknisi",
+          "args": {
+            "unit": "hardware_lab"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "jumlah": 3,
+          "teknisi": [
+            {
+              "nama": "Andi",
+              "unit": "hardware_lab",
+              "tiket_aktif": 0
+            },
+            {
+              "nama": "Budi",
+              "unit": "hardware_lab",
+              "tiket_aktif": 0
+            },
+            {
+              "nama": "Citra",
+              "unit": "hardware_lab",
+              "tiket_aktif": 0
+            }
+          ]
+        },
+        "is_error": false,
+        "cached": false
+      },
+      {
+        "index": 3,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "tugaskan_teknisi",
+          "args": {
+            "unit": "hardware_lab",
+            "ticket_id": "TKT-0002"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "ditugaskan": true,
+          "id": "TKT-0002",
+          "teknisi": "Andi",
+          "unit": "hardware_lab",
+          "beban_sebelum_penugasan": 0
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 4,
+    "elapsed_s": 2.895,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

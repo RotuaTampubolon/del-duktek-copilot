@@ -1,0 +1,175 @@
+{
+  "skenario": {
+    "id": "S1",
+    "judul": "Multi-langkah: tiket + prosedur dokumen + SLA",
+    "input": "Tiket TKT-0003 saya soal intranet lambat. Apa status tiketnya sekarang, apa prosedur penanganan gangguan jaringan menurut dokumen, dan kapan batas SLA penyelesaiannya?",
+    "harapan": {
+      "must_call": [
+        "cek_status_tiket",
+        "cari_dokumen",
+        "hitung_batas_sla"
+      ],
+      "min_citations": 1
+    }
+  },
+  "hasil": {
+    "answer": "Berikut adalah informasi mengenai tiket TKT-0003:\n\n- **Status Tiket:** Tiket saat ini berada dalam status **diproses** dengan prioritas sedang, ditangani oleh teknisi Fajar pada unit jaringan.\n- **Prosedur Penanganan Gangguan Jaringan:** \n  Berdasarkan dokumen referensi eksternal (bukan SOP resmi IT Del), prosedur penanganan gangguan umumnya meliputi:\n  1. Staf jaringan atau Helpdesk menerima laporan gangguan, lalu meneruskannya kepada staf terkait [sumber: network-unm-sop-2019-p003-c0006].\n  2. Staf jaringan melakukan pengecekan dan analisis bentuk gangguan untuk menyusun rencana tindakan [sumber: network-iain-metro-sop-tipd-2024-p002-c0006, network-unm-sop-2019-p003-c0006].\n  3. Melakukan tindakan perbaikan atau penggantian serta *troubleshooting* lebih lanjut [sumber: network-iain-metro-sop-tipd-2024-p002-c0006, network-unm-sop-2019-p003-c0008].\n  4. Setelah teratasi, staf membuat laporan hasil penanganan kepada koordinator dan pengguna [sumber: network-iain-metro-sop-tipd-2024-p002-c0006, network-unm-sop-2019-p003-c0011].\n- **Batas SLA Penyelesaian:** Berdasarkan kebijakan SLA saat ini (catatan: nilai ini merupakan *placeholder* sistem dan bukan SLA resmi IT Del), batas waktu respons adalah 4 jam dan batas waktu penyelesaian adalah 24 jam.",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "cek_status_tiket",
+          "args": {
+            "ticket_id": "TKT-0003"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "ditemukan": true,
+          "id": "TKT-0003",
+          "judul": "Intranet sangat lambat",
+          "deskripsi": "Akses portal intranet lambat sekali pada jam kerja.",
+          "kategori": "jaringan",
+          "prioritas": "sedang",
+          "status": "diproses",
+          "pelapor": "pelapor-03",
+          "dibuat": "2026-11-04T10:05:00+07:00",
+          "diperbarui": "2026-11-04T10:05:00+07:00",
+          "unit": "jaringan",
+          "teknisi": "Fajar"
+        },
+        "is_error": false,
+        "cached": false
+      },
+      {
+        "index": 2,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "cari_dokumen",
+          "args": {
+            "kueri": "penanganan gangguan jaringan"
+          },
+          "via": "rag"
+        },
+        "observation": {
+          "ditemukan": true,
+          "kemiripan_tertinggi": 0.8587,
+          "skor_leksikal_tertinggi": 6.181913893280411,
+          "keputusan_gerbang": "lolos gerbang dense dan leksikal",
+          "hasil": [
+            {
+              "chunk_id": "network-iain-metro-sop-tipd-2024-p002-c0006",
+              "dokumen": "SOP Penanganan Gangguan Jaringan Komputer",
+              "halaman": 2,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8570020198822021,
+              "skor_leksikal": 6.181913893280411,
+              "teks": "             gangguan\n\n     3.      Menganalisa dan                                                                Catatan gangguan/                30 Menit                      Jenis kerusakan/ gangguan serta\n             mengidentifikasi                                                               kerusakan                                                      rencana  tindakan\n             bentuk gangguan  serta\n             menyusun rencana\n             tindakan  penanganan\n\n     4.      Tindakan perbaikan/                                                            Jenis kerusakan/                 1 Jam                        Tindakan perbaikan/ penggantian\n             penggantian                                                                    gangguan\n\n     5.      Laporan                                                                        Buku catatan                                                   Jaringan berfungsi  dengan\n                                                                                            pemeliharaan                                                   normal\n\nProsedur Operasional Standar"
+            },
+            {
+              "chunk_id": "network-unm-sop-2019-p003-c0011",
+              "dokumen": "SOP Penanganan Gangguan Koneksi Internet/Jaringan Lokal",
+              "halaman": 3,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8450140953063965,
+              "skor_leksikal": 4.856039864134001,
+              "teks": "       kepada Kepala Unit Pelaksanaan Teknis ICT dan\n       penanggungjawab IT yang terkena dampak\n       gangguan.\n11     Atas perintah dari Koordinator Divisi Jaringan, Staf                                                                                                                 Surat Perintah                  Sesuai\n       Divisi Jaringan segera melakukan perbaikan sesuai                                                                                                                    Pengerjaan Lapangan             Estimasi\n       dengan permasalahan dan estimasi waktu\n       pemulihan yang telah ditentukan\n\n12     Setelah semua teratasi dengan baik, Staf Jaringan                                                                                                                    Laporan Hasil                   1 hari\n       melaporkan kepada Koordinator Divisi Jaringan                                                                                                                        Penanganan Jaringan\n       untuk kemudian dilaporkan ke Kepala Unit\n       Pelaksanaan Teknis ICT dan Pengguna"
+            },
+            {
+              "chunk_id": "network-unm-sop-2019-p003-c0006",
+              "dokumen": "SOP Penanganan Gangguan Koneksi Internet/Jaringan Lokal",
+              "halaman": 3,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8566857576370239,
+              "skor_leksikal": 4.4529239092773265,
+              "teks": "1      Staf Divisi Jaringan yang bertugas untuk                                                                                                                             Laporan Gangguan                ? hari\n       melakukan monitoring jaringan menemukan                                                                                                                              Jaringan Lokal\n       adanya gangguan pada node di jaringan lokal\n       UNM atau menerima laporan dari pengguna jasa\n       dilingkungan UNM melalui Front Office (FO).\n\n2      Petugas Helpdesk/FO meneruskan laporan tersebut                                                                                                                      Laporan Gangguan                ? hari\n       ke Staf Jaringan.                                                                                                                                                    Jaringan Lokal\n3      Staf Divisi Jaringan segera melakukan pengecekan                                                      Ya                                                             Hasil Pengecekan                1 hari"
+            },
+            {
+              "chunk_id": "network-unm-sop-2019-p003-c0008",
+              "dokumen": "SOP Penanganan Gangguan Koneksi Internet/Jaringan Lokal",
+              "halaman": 3,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8587172031402588,
+              "skor_leksikal": 3.0874508281582713,
+              "teks": "5      Staf IT melakukan proses       troubleshooting lebih jauh.                                                                                                           Berita Acara                    2 hari\n       Jika hanya masalah teknis biasa, segera ditangani                                                     Ya                                                             Pemeriksaan Bandwidth\n       dan laporkan ke pengguna.\n                                                                                                                      Ya\n6      Jika gangguan terjadi pada infrastruktur IT,        Staf                                                                                                             Berita Acara                    hari\n       Bidang Jaringan segera melaporkan permasalahan                                                                                                                       Pemeriksaan Jaringan\n       yang terjadi kepada Koordinator Divisi Jaringan dan\n       Kepala Unit Pelaksanaan Teknis ICT          ."
+            }
+          ]
+        },
+        "is_error": false,
+        "cached": false
+      },
+      {
+        "index": 3,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "hitung_batas_sla",
+          "args": {
+            "prioritas": "sedang",
+            "kategori": "jaringan"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "prioritas": "sedang",
+          "kategori": "jaringan",
+          "waktu_lapor": "2026-12-13T06:26:17.971677+07:00",
+          "respons_sebelum": "2026-12-13T10:26:17.971677+07:00",
+          "selesai_sebelum": "2026-12-14T06:26:17.971677+07:00",
+          "jam_respons": 4,
+          "jam_selesai": 24,
+          "catatan": "Nilai SLA pada basis data pengembangan ini adalah placeholder, bukan SLA resmi IT Del."
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [
+      {
+        "chunk_id": "network-unm-sop-2019-p003-c0006",
+        "dokumen": "SOP Penanganan Gangguan Koneksi Internet/Jaringan Lokal",
+        "halaman": 3,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8566857576370239,
+        "skor_leksikal": 4.4529239092773265
+      },
+      {
+        "chunk_id": "network-iain-metro-sop-tipd-2024-p002-c0006",
+        "dokumen": "SOP Penanganan Gangguan Jaringan Komputer",
+        "halaman": 2,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8570020198822021,
+        "skor_leksikal": 6.181913893280411
+      },
+      {
+        "chunk_id": "network-unm-sop-2019-p003-c0008",
+        "dokumen": "SOP Penanganan Gangguan Koneksi Internet/Jaringan Lokal",
+        "halaman": 3,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8587172031402588,
+        "skor_leksikal": 3.0874508281582713
+      },
+      {
+        "chunk_id": "network-unm-sop-2019-p003-c0011",
+        "dokumen": "SOP Penanganan Gangguan Koneksi Internet/Jaringan Lokal",
+        "halaman": 3,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8450140953063965,
+        "skor_leksikal": 4.856039864134001
+      }
+    ],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 4,
+    "elapsed_s": 4.558,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

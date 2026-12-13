@@ -1,0 +1,120 @@
+{
+  "skenario": {
+    "id": "S9",
+    "judul": "Pertanyaan ambigu lintas kategori",
+    "input": "Bagaimana prosedur maintenance sistem?",
+    "harapan": {
+      "must_call": [
+        "cari_dokumen"
+      ],
+      "min_citations": 1
+    }
+  },
+  "hasil": {
+    "answer": "Berdasarkan dokumen yang tersedia di basis pengetahuan, dokumen-dokumen terkait pemeliharaan (seperti SOP Penanganan Gangguan Jaringan Komputer, SOP Penanganan Perbaikan PC, SOP Pemeliharaan Jaringan Internal, dan SOP Helpdesk Penanganan Permasalahan Teknis TI) merupakan referensi eksternal dan bukan SOP resmi IT Del [sumber: network-iain-metro-sop-tipd-2024-p001-c0003, sop-it-perbaikan-pc-p009-c0003, network-maintenance-surakarta-diskominfo-2022-p004-c0013, helpdesk-bsip-2024-p002-c0009]. \n\nDalam dokumen tersebut, prosedur pemeliharaan mencakup kegiatan seperti:\n- Melakukan monitoring *access point* dan pengecekan perangkat jaringan [sumber: network-iain-metro-sop-tipd-2024-p001-c0003].\n- Identifikasi kerusakan sistem aplikasi atau website serta penanganan saat terjadi server *down* [sumber: helpdesk-bsip-2024-p002-c0009].",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "cari_dokumen",
+          "args": {
+            "kueri": "prosedur maintenance sistem"
+          },
+          "via": "rag"
+        },
+        "observation": {
+          "ditemukan": true,
+          "kemiripan_tertinggi": 0.8445,
+          "skor_leksikal_tertinggi": 3.106076805044072,
+          "keputusan_gerbang": "lolos gerbang dense dan leksikal",
+          "hasil": [
+            {
+              "chunk_id": "network-iain-metro-sop-tipd-2024-p001-c0003",
+              "dokumen": "SOP Penanganan Gangguan Jaringan Komputer",
+              "halaman": 1,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8408311009407043,
+              "skor_leksikal": 3.063776111277117,
+              "teks": "          SOP di Lingk. Kementerian Agama                                              2.  Prosedur kegiatan pemeliharaan perangkat wifi ini mencakup melakukan\n                                                                                           monitoring accesspoint.\n                                                                                       3.  Prosedur kegiatan pemeliharaan perangkat jaringan ini mencakup\n                                                                                           melakukan pengecekan perangkat jaringan.\n\n TUJUAN                                                                               KETERKAITAN\n     1.   Menangani gangguan koneksi internet jaringan utama.                          1.  Identifikasi kebutuhan Sistem Keamanan Informasi\n     2.   Memasang perangkat accesspoint.                                              2.  Pemeliharaan Perangkat Keamanan Informasi\n     3.   Melakukan pemeliharaan kelayakan accesspoint.                                3.  Penanganan Insiden Keamanan Informasi\n     4.   Melakukan pemeliharaan kelayakan perangkat jaringan."
+            },
+            {
+              "chunk_id": "sop-it-perbaikan-pc-p009-c0003",
+              "dokumen": "SOP Penanganan Perbaikan PC",
+              "halaman": 9,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8357139825820923,
+              "skor_leksikal": 3.106076805044072,
+              "teks": "       INSTITUT TEKNOLOGI DAN BISNIS AHMAD DAHLAN (ITB-AD) JAKARTA\n\n                                    Standar Operasional Prosedur\n                                                   PENANGANAN PERBAIKAN PC\n\n SPMI-ITB-AD/SOP/3/001             No. Rev: 0                Berlaku: Juni 2020         Hal : 15 ? 9\n\n                                   Standar Operasional Prosedur\n                                                  (SOP)\n\n 1.    Tujuan\n       Prosedur ini digunakan sebagai acuan penanganan Perbaikan Komputer di setiap Divisi\n       di ITB Ahmad Dahlan.\n\n 2.    Ruang Lingkup\n       Prosedur  ini  menjelaskan  bagaimana  penanganan  Perbaikan  Komputer  serta  tidak\n       mengganggu kinerja Sumber daya manusia (SDM) di setiap divi                 si yang berada di ITB\n       Ahmad Dahlan.\n\n 3.    Standar Terkait\n        1.       Standar Informasi Communication Technology (ICT)\n        2.       Standar Sarana Dan Prasarana\n\n 4.    Definisi\n    1.  Hardware adalah perangkat keras yang terdapat di dalam komputer.\n    2.  Software adalah perangkat lunak yang terdapat di dalam sistem komputer. Diantaranya:"
+            },
+            {
+              "chunk_id": "network-maintenance-surakarta-diskominfo-2022-p004-c0013",
+              "dokumen": "SOP Pemeliharaan Jaringan Internal",
+              "halaman": 4,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8433112502098083,
+              "skor_leksikal": 2.1829855772795494,
+              "teks": "       Sistem Jaringan                                                                                                                                                                                                     Pada Peralatan                   Menit       Kerusakan Pada                Penggantian Peralatan Jaringan\n                                                                                                                                                                                                                                                                        Peralatan\n\n 7     Melakukan perbaikan Jaringan                                                                                                                                                                                        Catatan Daftar Kerusakan         3 Jam       Catatan Daftar\n                                                                                                                                                                                                                           Pada Peralatan                               Kerusakan Pada"
+            },
+            {
+              "chunk_id": "helpdesk-bsip-2024-p002-c0009",
+              "dokumen": "SOP Helpdesk Penanganan Permasalahan Teknis TI Sekretariat BSIP",
+              "halaman": 2,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.838727593421936,
+              "skor_leksikal": 2.3144471219706717,
+              "teks": "                                                                                                                                                         peralatan\n                                                                                                                                                        pendukung\n\n6.    a. Melakukan identifikasi Kerusakan                                                                                                                  Hasil             1 hari        Rekomendasi\n      sistem aplikasi/website                                                                                                                          pemeriksaan                           perbaikan\n\n      b. Server Down                                                                                                                                       Hasil             1 hari\n                                                                                                                                                       pemeriksaan"
+            }
+          ]
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [
+      {
+        "chunk_id": "network-iain-metro-sop-tipd-2024-p001-c0003",
+        "dokumen": "SOP Penanganan Gangguan Jaringan Komputer",
+        "halaman": 1,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8408311009407043,
+        "skor_leksikal": 3.063776111277117
+      },
+      {
+        "chunk_id": "sop-it-perbaikan-pc-p009-c0003",
+        "dokumen": "SOP Penanganan Perbaikan PC",
+        "halaman": 9,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8357139825820923,
+        "skor_leksikal": 3.106076805044072
+      },
+      {
+        "chunk_id": "network-maintenance-surakarta-diskominfo-2022-p004-c0013",
+        "dokumen": "SOP Pemeliharaan Jaringan Internal",
+        "halaman": 4,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8433112502098083,
+        "skor_leksikal": 2.1829855772795494
+      },
+      {
+        "chunk_id": "helpdesk-bsip-2024-p002-c0009",
+        "dokumen": "SOP Helpdesk Penanganan Permasalahan Teknis TI Sekretariat BSIP",
+        "halaman": 2,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.838727593421936,
+        "skor_leksikal": 2.3144471219706717
+      }
+    ],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 3.593,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

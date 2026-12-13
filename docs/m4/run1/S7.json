@@ -1,0 +1,56 @@
+{
+  "skenario": {
+    "id": "S7",
+    "judul": "Tindakan tulis dengan data lengkap",
+    "input": "Tolong buatkan tiket: Wi-Fi gedung 7 mati total sejak pagi, kategori jaringan, prioritas tinggi, pelapor pelapor-09.",
+    "harapan": {
+      "must_call": [
+        "buat_tiket"
+      ],
+      "max_calls": {
+        "buat_tiket": 1
+      }
+    }
+  },
+  "hasil": {
+    "answer": "Tiket dukungan TI Anda telah berhasil dibuat dengan rincian berikut:\n\n- **ID Tiket:** TKT-0009\n- **Judul:** Wi-Fi gedung 7 mati total\n- **Kategori:** Jaringan\n- **Prioritas:** Tinggi\n- **Pelapor:** pelapor-09\n- **Status Saat Ini:** Baru\n- **Waktu Pembuatan:** 13 Desember 2026, 05:05 WIB",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "buat_tiket",
+          "args": {
+            "judul": "Wi-Fi gedung 7 mati total",
+            "deskripsi": "Wi-Fi gedung 7 mati total sejak pagi",
+            "pelapor": "pelapor-09",
+            "prioritas": "tinggi",
+            "kategori": "jaringan"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "dibuat": true,
+          "duplikat": false,
+          "id": "TKT-0009",
+          "status": "baru",
+          "dibuat_pada": "2026-12-13T05:05:36.473476+07:00"
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 1.727,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

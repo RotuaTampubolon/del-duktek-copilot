@@ -1,0 +1,105 @@
+{
+  "skenario": {
+    "id": "S2",
+    "judul": "Hanya RAG dengan sitasi (topik ada di korpus)",
+    "input": "Bagaimana tata cara pengajuan pembuatan e-mail institusi menurut dokumen?",
+    "harapan": {
+      "must_call": [
+        "cari_dokumen"
+      ],
+      "must_not_call": [
+        "cek_status_tiket",
+        "cari_tiket",
+        "cek_status_layanan",
+        "hitung_batas_sla",
+        "buat_tiket",
+        "tugaskan_teknisi",
+        "update_status_tiket"
+      ],
+      "min_citations": 1
+    }
+  },
+  "hasil": {
+    "answer": "*Catatan: Dokumen yang digunakan merupakan referensi eksternal dan bukan SOP resmi IT Del.*\n\nMenurut dokumen, tata cara pengajuan pembuatan e-mail institusi adalah sebagai berikut:\n1. Biro, Unit, atau Prodi mengajukan surat pembuatan e-mail yang ditujukan kepada Biro IT melalui Biro Umum [sumber: sop-it-email-p006-c0004].\n2. Biro Umum mendisposisikan pengajuan pembuatan e-mail tersebut kepada Biro IT [sumber: sop-it-email-p006-c0004].\n3. Biro IT membuatkan e-mail untuk biro, unit, atau prodi yang bersangkutan [sumber: sop-it-email-p006-c0004].",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "cari_dokumen",
+          "args": {
+            "kueri": "pengajuan pembuatan email institusi"
+          },
+          "via": "rag"
+        },
+        "observation": {
+          "ditemukan": true,
+          "kemiripan_tertinggi": 0.8599,
+          "skor_leksikal_tertinggi": 9.90797137592584,
+          "keputusan_gerbang": "lolos gerbang dense dan leksikal",
+          "hasil": [
+            {
+              "chunk_id": "sop-it-email-p006-c0004",
+              "dokumen": "SOP Pembuatan E-mail",
+              "halaman": 6,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8598929643630981,
+              "skor_leksikal": 5.558905717793094,
+              "teks": " 5.     Unit Terkait\n         1.  Wakil Rektor I\n         2.  Biro Umum\n         3.  Biro IT\n\n 6.     Prosedur\n         1.  Biro/Unit/Prodi mengajukan surat pembuatan e               -mail  yang ditunjukkan kepada Biro\n             IT  melalui biro umum.\n         2.  Biro Umum mendisposisikan kepada Biro IT terkait pengajuan pembuatan e                           -mail\n             dari biro/unit/prodi.\n         3.  Biro IT membuatkan e         -mail untuk biro/unit/prodi.\n         4.  Hasil pembuatan e       -mail  akan dilaporkan dengan membuat surat yang ditunjukkan\n             kepada Wakil Rektor I melalui biro umum.\n         5.  Biro umum mendisposisikan surat hasil pembuatan e                 -mail yang dibuat oleh Biro IT\n         6.  Wakil  Rektor  I  menerima  surat  disposisi  dari  biro  umum  tentang  hasil  laporan\n             pe mbuatan e    -mail yang buat oleh Biro IT        ."
+            },
+            {
+              "chunk_id": "sop-it-email-p007-c0006",
+              "dokumen": "SOP Pembuatan E-mail",
+              "halaman": 7,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8585774898529053,
+              "skor_leksikal": 9.90797137592584,
+              "teks": " kepada     Biro    IT    terkait                                                          pembuat-an\n pengajuan pembuatan e-mail                                                                email\n dari biro/unit/prodi.\n Biro IT membuatkan e-mail\n untuk biro/unit/prodi.\n\n Hasil pembuatan e-mail akan                                                               Laporan\n dilaporkan dengan membuat                                                                 pembuat-an\n surat      yang      ditunjukkan                                                          email\n kepada    Wakil     Rektor     I\n melalui biro umum.\n Biro umum mendisposisikan                                                                 Laporan\n surat hasil pembuatan e-mail                                                              pembuat-an\n yang dibuat oleh Biro IT.                                                                 email\n Wakil   Rektor   I   menerima                                                             Laporan\n surat    disposisi    dari    biro                                                        pembuat-an"
+            },
+            {
+              "chunk_id": "sop-it-email-p007-c0005",
+              "dokumen": "SOP Pembuatan E-mail",
+              "halaman": 7,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8550921678543091,
+              "skor_leksikal": 4.854058859602765,
+              "teks": "       INSTITUT TEKNOLOGI DAN BISNIS AHMAD DAHLAN (ITB-AD) JAKARTA\n\n                                      Standar Operasional Prosedur\n                                                            PEMBUATAN E-MAIL\n\n SPMI-ITB-AD/SOP/3/001              No. Rev: 0                  Berlaku: Juni 2020           Hal : 15 ? 7\n\n 7.     Bagan Alur\n                                                           Pelaku\n            Kegiatan                 Warek I        Prodi/Unit        Biro      Biro IT     Dokumen      Waktu\n                                                                    Umum\n Biro/Unit/Prodi  mengajukan                                                                Surat\n surat pembuatan e-mail yang                                                                pembuat-\n ditunjukkan kepada     Biro IT                                                             an email\n melalui biro umum.\n Biro Umum mendisposisikan                                                                 Surat\n kepada     Biro    IT    terkait                                                          pembuat-an"
+            },
+            {
+              "chunk_id": "sop-it-email-p007-c0007",
+              "dokumen": "SOP Pembuatan E-mail",
+              "halaman": 7,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8520581722259521,
+              "skor_leksikal": 4.274717750721704,
+              "teks": " surat    disposisi    dari    biro                                                        pembuat-an\n umum  tentang  hasil  laporan                                                             email\n pembuatan e-mail yang buat\n oleh Biro IT.\n\n 8.     Referensi\n         1.  Permenpan      No.  35  tahun  2012  tentang  Pedoman          Penyusunan  SOP Administrasi\n             Pemerintah.\n         2.  PP   RI   No.   4   tahun   2014   tentang   Penyelenggaraan           Pendidikan  Tinggi   dan\n             Pengelolaan Pendidikan Tinggi.\n         3.  Pedoman Akademik ITB Ahmad Dahlan Jakarta.\n         4.  Standar Mutu ITB Ahmad Dahlan Jakarta\n         5.  Kalender Akademik di Tahun Akademik yang Berjalan."
+            }
+          ]
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [
+      {
+        "chunk_id": "sop-it-email-p006-c0004",
+        "dokumen": "SOP Pembuatan E-mail",
+        "halaman": 6,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8598929643630981,
+        "skor_leksikal": 5.558905717793094
+      }
+    ],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 2.346,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

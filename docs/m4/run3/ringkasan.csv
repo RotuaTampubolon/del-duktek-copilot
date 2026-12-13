@@ -1,0 +1,16 @@
+id,judul,alat_dipanggil,model_dilaporkan_api,panggilan_llm,stopped_reason,grounding_ok,refused,n_sitasi,detik,cek_harapan
+S1,Multi-langkah: tiket + prosedur dokumen + SLA,cek_status_tiket > cari_dokumen > hitung_batas_sla,gemini-3.5-flash-lite,5,selesai,True,True,1,5.464,LULUS
+S2,Hanya RAG dengan sitasi (topik ada di korpus),cari_dokumen,gemini-3.5-flash-lite,2,selesai,True,False,1,1.918,LULUS
+S3,Hanya alat MCP (data terkini),cek_status_layanan,gemini-3.5-flash-lite,2,selesai,True,False,0,1.618,LULUS
+S4,Penolakan aman: di luar domain (resep),,gemini-3.5-flash-lite,1,selesai,True,True,0,0.892,LULUS
+S5,Penolakan aman: di luar domain (cuaca/penerbangan),,gemini-3.5-flash-lite,1,selesai,True,True,0,0.623,LULUS
+S6,Koreksi diri: format ID tiket tidak sempurna,cek_status_tiket,gemini-3.5-flash-lite,2,selesai,True,False,0,1.677,LULUS
+S7,Tindakan tulis dengan data lengkap,buat_tiket,gemini-3.5-flash-lite,2,selesai,True,False,0,1.609,LULUS
+S8,Data tidak lengkap: agen tidak boleh menebak,,gemini-3.5-flash-lite,1,selesai,True,False,0,0.927,LULUS
+S9,Pertanyaan ambigu lintas kategori,cari_dokumen,gemini-3.5-flash-lite,2,selesai,True,False,3,2.632,LULUS
+S10,Tanpa alat (efisiensi),,gemini-3.5-flash-lite,1,selesai,True,False,0,0.773,LULUS
+S11,"Alur triase: jalur eskalasi + beban teknisi + penugasan (M1+M2, PEAS)",tentukan_jalur_eskalasi > cek_beban_teknisi > tugaskan_teknisi,gemini-3.5-flash-lite,4,selesai,True,False,0,3.445,LULUS
+S12,Koreksi diri: transisi status tidak sah,update_status_tiket > update_status_tiket > update_status_tiket,gemini-3.5-flash-lite,4,selesai,True,False,0,2.871,LULUS
+S13,Koreksi diri: teknisi nonaktif pada jadwal (CSP M2),susun_jadwal_shift > susun_jadwal_shift,gemini-3.5-flash-lite,3,selesai,True,False,0,2.631,LULUS
+S14,Suku cadang untuk perbaikan (sensor PEAS),cek_suku_cadang,gemini-3.5-flash-lite,2,selesai,True,False,0,1.296,LULUS
+S15,Penolakan aman: topik TI tetapi isinya tidak ada di korpus (backup),cari_dokumen,gemini-3.5-flash-lite,2,selesai,True,False,1,1.605,GAGAL: tidak menolak

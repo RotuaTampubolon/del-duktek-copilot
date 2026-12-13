@@ -1,0 +1,59 @@
+{
+  "skenario": {
+    "id": "S13",
+    "judul": "Koreksi diri: teknisi nonaktif pada jadwal (CSP M2)",
+    "input": "Susun jadwal shift untuk Andi, Budi, Citra, dan Dewi. Citra tidak bisa shift malam dan Andi tidak boleh satu shift dengan Budi.",
+    "harapan": {
+      "must_call": [
+        "susun_jadwal_shift"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Berdasarkan data sistem, Dewi tercatat sebagai teknisi tidak aktif, sehingga tidak dapat dijadwalkan. Teknisi aktif yang tersedia adalah Andi, Budi, Citra, Eka, Fajar, Gita, dan Hana. \n\nApakah Anda ingin mengganti Dewi dengan salah satu teknisi aktif tersebut (misalnya Eka), atau menyusun jadwal hanya untuk Andi, Budi, dan Citra?",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "Untuk menyusun jadwal shift teknisi sesuai batasan yang Anda berikan, saya akan menggunakan alat penyusunan jadwal.\n\nPenyusunan jadwal shift dengan mempertimbangkan batasan teknisi Andi, Budi, Citra, dan Dewi.",
+        "action": {
+          "name": "susun_jadwal_shift",
+          "args": {
+            "tidak_malam": [
+              "Citra"
+            ],
+            "teknisi": [
+              "Andi",
+              "Budi",
+              "Citra",
+              "Dewi"
+            ],
+            "beda_shift": [
+              [
+                "Andi",
+                "Budi"
+              ]
+            ]
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "error": "Teknisi tidak dapat dijadwalkan. Tidak dikenal: -; tidak aktif: ['Dewi']. Teknisi aktif: ['Andi', 'Budi', 'Citra', 'Eka', 'Fajar', 'Gita', 'Hana']."
+        },
+        "is_error": true,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 1.77,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}
