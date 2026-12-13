@@ -58,15 +58,29 @@ async def main(a):
                                 min_similarity=a.threshold, hybrid=not a.dense_only)
     mode = "dense saja" if a.dense_only else "hibrida (dense + BM25)"
     print(f"Model embedding: {a.embed_model} | ambang: {a.threshold} | retrieval: {mode}")
-    llm = GeminiLLM(model=a.model, temperature=a.temperature)
+    llm = GeminiLLM(model=a.model, temperature=a.temperature, max_retries=a.retries, backoff_s=a.backoff)
     transport = StdioTransport(sys.executable, ["-m", "del_duktek_copilot.agent.mcp_server"], env={**os.environ, "DUKTEK_DB": str(db_path)}, cwd=str(ROOT))
     scenarios = json.loads((ROOT / "data" / "m4" / "scenarios.json").read_text(encoding="utf-8"))
+    if a.only:
+        wanted = {x.strip().upper() for x in a.only.split(",")}
+        scenarios = [sc for sc in scenarios if sc["id"].upper() in wanted]
     md, rows = [f"# Transkrip uji agen — {dt.datetime.now().astimezone().isoformat(timespec='seconds')}",
                 f"Model diminta: {a.model} — model yang dilaporkan API tercatat per skenario (lihat ringkasan.csv) (temperature {a.temperature}); embedding: {a.embed_model}; ambang kemiripan: {a.threshold}; koleksi: {a.collection}; retrieval: {mode}\n"], []
     async with Client(transport) as client:
         agent = ReActAgent(llm, client, retriever, max_steps=a.max_steps)
-        for sc in scenarios:
-            res = await agent.run(sc["input"])
+        for i, sc in enumerate(scenarios):
+            if i and a.sleep:
+                await asyncio.sleep(a.sleep)  # jeda antar skenario agar tidak kena batas kuota (HTTP 429)
+            try:
+                res = await agent.run(sc["input"])
+            except Exception as exc:  # noqa: BLE001 - satu skenario gagal tidak boleh menghentikan seluruh sesi
+                msg = f"{type(exc).__name__}: {exc}"
+                (out / f"{sc['id']}.json").write_text(json.dumps({"skenario": sc, "galat_eksekusi": msg}, ensure_ascii=False, indent=2), encoding="utf-8")
+                md += [f"## {sc['id']} — {sc['judul']}", f"**Pengguna:** {sc['input']}\n", f"**GALAT EKSEKUSI (bukan hasil agen):** {msg}\n"]
+                rows.append({"id": sc["id"], "judul": sc["judul"], "alat_dipanggil": "", "model_dilaporkan_api": "", "panggilan_llm": "", "stopped_reason": "galat_eksekusi",
+                             "grounding_ok": "", "refused": "", "n_sitasi": "", "detik": "", "cek_harapan": "GALAT: " + msg[:200]})
+                print(f"{sc['id']}: GALAT EKSEKUSI - {msg[:200]}")
+                continue
             fails = check(sc["harapan"], res)
             (out / f"{sc['id']}.json").write_text(json.dumps({"skenario": sc, "hasil": res.to_json(), "kegagalan_harapan": fails}, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
             md += [f"## {sc['id']} — {sc['judul']}", f"**Pengguna:** {sc['input']}\n", "```", format_trace(res), "```",
@@ -94,4 +108,8 @@ if __name__ == "__main__":
     p.add_argument("--model", default="gemini-2.5-flash")
     p.add_argument("--temperature", type=float, default=0.2)
     p.add_argument("--max-steps", type=int, default=8)
+    p.add_argument("--only", default="", help="jalankan sebagian saja, mis. S1,S7 (DB tetap dibuat ulang bersih)")
+    p.add_argument("--sleep", type=float, default=0.0, help="jeda detik antar skenario (kuota gratis: coba 10-15)")
+    p.add_argument("--retries", type=int, default=3, help="jumlah ulang otomatis untuk 429/500/503/504")
+    p.add_argument("--backoff", type=float, default=2.0, help="jeda awal retry (detik), berlipat dua tiap percobaan")
     asyncio.run(main(p.parse_args()))
