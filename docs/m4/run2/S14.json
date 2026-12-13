@@ -1,0 +1,54 @@
+{
+  "skenario": {
+    "id": "S14",
+    "judul": "Suku cadang untuk perbaikan (sensor PEAS)",
+    "input": "Untuk PC lab yang tidak menyala, apakah power supply tersedia di stok?",
+    "harapan": {
+      "must_call": [
+        "cek_suku_cadang"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Ya, power supply tersedia di stok. Berikut detailnya:\n- **Nama:** Power supply ATX 500W (Kode: `PSU-ATX-500`)\n- **Stok tersedia:** 3 unit\n- **Unit:** Hardware Lab",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "cek_suku_cadang",
+          "args": {
+            "kata_kunci": "power supply"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "jumlah": 1,
+          "suku_cadang": [
+            {
+              "kode": "PSU-ATX-500",
+              "nama": "Power supply ATX 500W",
+              "unit": "hardware_lab",
+              "stok": 3,
+              "tersedia": true
+            }
+          ]
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 1.375,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

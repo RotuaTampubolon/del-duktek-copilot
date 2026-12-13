@@ -1,0 +1,115 @@
+{
+  "skenario": {
+    "id": "S11",
+    "judul": "Alur triase: jalur eskalasi + beban teknisi + penugasan (M1+M2, PEAS)",
+    "input": "Tiket TKT-0002 komputer lab tidak menyala setelah mati listrik. Tolong tentukan jalur eskalasinya ke unit hardware lab, lihat siapa teknisi hardware lab yang aktif dan bebannya, lalu tugaskan tiket itu.",
+    "harapan": {
+      "must_call": [
+        "tentukan_jalur_eskalasi",
+        "cek_beban_teknisi",
+        "tugaskan_teknisi"
+      ],
+      "max_calls": {
+        "tugaskan_teknisi": 1
+      }
+    }
+  },
+  "hasil": {
+    "answer": "Berdasarkan permintaan Anda:\n1. **Jalur Eskalasi**: Jalur eskalasi minimum ke unit **hardware_lab** membutuhkan waktu total **47 menit** (melalui rute: Loket_Penerimaan -> Triase_Otomatis -> Tim_Hardware_Lab -> Selesai_Hardware).\n2. **Teknisi Aktif & Beban**: Unit hardware lab memiliki 3 teknisi aktif:\n   - Andi (0 tiket aktif)\n   - Budi (0 tiket aktif)\n   - Citra (0 tiket aktif)\n3. **Penugasan Tiket**: Tiket **TKT-0002** telah berhasil ditugaskan ke teknisi **Andi** (teknisi dengan beban terendah pada unit hardware_lab).",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "Saya akan menghitung jalur eskalasi biaya minimum dari loket penerimaan ke unit hardware lab. pleadings: menentukan jalur eskalasi ke unit hardware_lab.",
+        "action": {
+          "name": "tentukan_jalur_eskalasi",
+          "args": {
+            "unit": "hardware_lab"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "unit": "hardware_lab",
+          "algoritma": "Uniform Cost Search (Milestone 1)",
+          "jalur": [
+            "Loket_Penerimaan",
+            "Triase_Otomatis",
+            "Tim_Hardware_Lab",
+            "Selesai_Hardware"
+          ],
+          "total_menit": 47.0,
+          "catatan": "Bobot edge adalah estimasi rata-rata waktu penanganan pada graf studi kasus, bukan data historis resmi."
+        },
+        "is_error": false,
+        "cached": false
+      },
+      {
+        "index": 2,
+        "kind": "tool",
+        "thought": "Saya akan memeriksa daftar teknisi aktif beserta beban tiket mereka di unit hardware lab. pleadings: memeriksa beban teknisi pada unit hardware_lab.",
+        "action": {
+          "name": "cek_beban_teknisi",
+          "args": {
+            "unit": "hardware_lab"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "jumlah": 3,
+          "teknisi": [
+            {
+              "nama": "Andi",
+              "unit": "hardware_lab",
+              "tiket_aktif": 0
+            },
+            {
+              "nama": "Budi",
+              "unit": "hardware_lab",
+              "tiket_aktif": 0
+            },
+            {
+              "nama": "Citra",
+              "unit": "hardware_lab",
+              "tiket_aktif": 0
+            }
+          ]
+        },
+        "is_error": false,
+        "cached": false
+      },
+      {
+        "index": 3,
+        "kind": "tool",
+        "thought": "Saya akan menugaskan tiket TKT-0002 ke unit hardware lab. pleadings: menugaskan tiket TKT-0002 ke unit hardware_lab.",
+        "action": {
+          "name": "tugaskan_teknisi",
+          "args": {
+            "ticket_id": "TKT-0002",
+            "unit": "hardware_lab"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "ditugaskan": true,
+          "id": "TKT-0002",
+          "teknisi": "Andi",
+          "unit": "hardware_lab",
+          "beban_sebelum_penugasan": 0
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 4,
+    "elapsed_s": 4.417,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

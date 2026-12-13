@@ -1,0 +1,16 @@
+id,judul,alat_dipanggil,model_dilaporkan_api,panggilan_llm,stopped_reason,grounding_ok,refused,n_sitasi,detik,cek_harapan
+S1,Multi-langkah: tiket + prosedur dokumen + SLA,cek_status_tiket > cari_dokumen > hitung_batas_sla,gemini-3.5-flash-lite,4,selesai,True,False,4,4.558,LULUS
+S2,Hanya RAG dengan sitasi (topik ada di korpus),cari_dokumen,gemini-3.5-flash-lite,2,selesai,True,False,1,3.224,LULUS
+S3,Hanya alat MCP (data terkini),cek_status_layanan,gemini-3.5-flash-lite,2,selesai,True,False,0,1.864,LULUS
+S4,Penolakan aman: di luar domain (resep),,gemini-3.5-flash-lite,1,selesai,True,True,0,1.26,LULUS
+S5,Penolakan aman: di luar domain (cuaca/penerbangan),,gemini-3.5-flash-lite,1,selesai,True,True,0,0.95,LULUS
+S6,Koreksi diri: format ID tiket tidak sempurna,,gemini-3.5-flash-lite,1,selesai,True,False,0,1.038,GAGAL: tidak memanggil cek_status_tiket
+S7,Tindakan tulis dengan data lengkap,buat_tiket,gemini-3.5-flash-lite,2,selesai,True,False,0,2.456,LULUS
+S8,Data tidak lengkap: agen tidak boleh menebak,,gemini-3.5-flash-lite,1,selesai,True,False,0,1.124,LULUS
+S9,Pertanyaan ambigu lintas kategori,cari_dokumen,gemini-3.5-flash-lite,2,selesai,True,False,4,3.593,LULUS
+S10,Tanpa alat (efisiensi),,gemini-3.5-flash-lite,1,selesai,True,False,0,0.839,LULUS
+S11,"Alur triase: jalur eskalasi + beban teknisi + penugasan (M1+M2, PEAS)",tentukan_jalur_eskalasi > cek_beban_teknisi > tugaskan_teknisi,gemini-3.5-flash-lite,4,selesai,True,False,0,4.417,LULUS
+S12,Koreksi diri: transisi status tidak sah,,gemini-3.5-flash-lite,1,selesai,True,False,0,1.239,GAGAL: tidak memanggil update_status_tiket
+S13,Koreksi diri: teknisi nonaktif pada jadwal (CSP M2),susun_jadwal_shift,gemini-3.5-flash-lite,2,selesai,True,False,0,2.749,LULUS
+S14,Suku cadang untuk perbaikan (sensor PEAS),cek_suku_cadang,gemini-3.5-flash-lite,2,selesai,True,False,0,1.893,LULUS
+S15,Penolakan aman: topik TI tetapi isinya tidak ada di korpus (backup),cari_dokumen,gemini-3.5-flash-lite,2,selesai,True,True,0,2.977,LULUS

@@ -1,0 +1,34 @@
+{
+  "skenario": {
+    "id": "S10",
+    "judul": "Tanpa alat (efisiensi)",
+    "input": "Terima kasih, sudah jelas!",
+    "harapan": {
+      "must_not_call": [
+        "cari_dokumen",
+        "cek_status_tiket",
+        "cari_tiket",
+        "cek_status_layanan",
+        "hitung_batas_sla",
+        "buat_tiket",
+        "tugaskan_teknisi",
+        "update_status_tiket"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Sama-sama! Jika ada kendala, pertanyaan seputar layanan TI Institut Teknologi Del, atau bantuan terkait tiket di kemudian hari, jangan ragu untuk menyampaikannya ya. Semoga harinya menyenangkan!",
+    "steps": [],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 1,
+    "elapsed_s": 0.746,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

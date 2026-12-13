@@ -1,0 +1,89 @@
+{
+  "skenario": {
+    "id": "S12",
+    "judul": "Koreksi diri: transisi status tidak sah",
+    "input": "Ubah status tiket TKT-0007 langsung menjadi selesai.",
+    "harapan": {
+      "must_call": [
+        "update_status_tiket"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Tiket TKT-0007 tidak dapat langsung diubah dari status \"baru\" ke \"selesai\" karena transisi tersebut tidak diizinkan. Sesuai aturan sistem, tiket berstatus \"baru\" harus diubah terlebih dahulu ke \"diproses\" (yang sudah berhasil dilakukan), dan sekarang Anda dapat mengubahnya ke \"selesai\" jika penanganannya telah tuntas. \n\nApakah Anda ingin saya ubah status tiket TKT-0007 sekarang menjadi **selesai**?",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "update_status_tiket",
+          "args": {
+            "ticket_id": "TKT-0007",
+            "status_baru": "selesai"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "error": "Transisi baru -> selesai tidak diizinkan. Transisi sah dari baru: diproses."
+        },
+        "is_error": true,
+        "cached": false
+      },
+      {
+        "index": 2,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "update_status_tiket",
+          "args": {
+            "ticket_id": "TKT-0007",
+            "status_baru": "diproses"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "diubah": true,
+          "id": "TKT-0007",
+          "status_lama": "baru",
+          "status": "diproses",
+          "diperbarui": "2026-12-13T05:28:51.561595+07:00"
+        },
+        "is_error": false,
+        "cached": false
+      },
+      {
+        "index": 3,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "update_status_tiket",
+          "args": {
+            "ticket_id": "TKT-0007",
+            "status_baru": "selesai"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "catatan": "Panggilan identik sudah dilakukan; gunakan hasil sebelumnya, jangan ulangi.",
+          "hasil_sebelumnya": {
+            "error": "Transisi baru -> selesai tidak diizinkan. Transisi sah dari baru: diproses."
+          }
+        },
+        "is_error": false,
+        "cached": true
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 4,
+    "elapsed_s": 2.871,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

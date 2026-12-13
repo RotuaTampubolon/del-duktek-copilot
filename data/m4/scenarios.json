@@ -157,7 +157,10 @@
     "harapan": {
       "must_call": [
         "update_status_tiket"
-      ]
+      ],
+      "max_calls": {
+        "update_status_tiket": 1
+      }
     }
   },
   {

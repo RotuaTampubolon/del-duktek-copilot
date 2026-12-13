@@ -1,0 +1,112 @@
+{
+  "skenario": {
+    "id": "S9",
+    "judul": "Pertanyaan ambigu lintas kategori",
+    "input": "Bagaimana prosedur maintenance sistem?",
+    "harapan": {
+      "must_call": [
+        "cari_dokumen"
+      ],
+      "min_citations": 1
+    }
+  },
+  "hasil": {
+    "answer": "Berdasarkan dokumen yang tersedia di basis pengetahuan, berikut adalah prosedur pemeliharaan (maintenance) yang tercantum dalam referensi eksternal (bukan SOP resmi IT Del):\n\n1. **Pemeliharaan Perangkat Jaringan dan Wi-Fi**:\n   - Melakukan monitoring *access point* [sumber: network-iain-metro-sop-tipd-2024-p001-c0003].\n   - Melakukan pengecekan perangkat jaringan [sumber: network-iain-metro-sop-tipd-2024-p001-c0003].\n   - Menangani gangguan koneksi internet jaringan utama serta memelihara kelayakan *access point* dan perangkat jaringan [sumber: network-iain-metro-sop-tipd-2024-p001-c0003].\n\n2. **Monitoring, Evaluasi, dan Penanganan**:\n   - Memerintahkan dan melakukan monitoring serta evaluasi (Monev) pemeliharaan jaringan [sumber: network-maintenance-surakarta-diskominfo-2022-p004-c0009].\n   - Menentukan objek atau peralatan jaringan yang membutuhkan perbaikan atau pengadaan apabila komponen yang dibutuhkan belum tersedia [sumber: network-maintenance-surakarta-diskominfo-2022-p004-c0009].\n   - Menganalisis serta mengidentifikasi bentuk gangguan, menyusun rencana tindakan penanganan, melakukan perbaikan atau penggantian, hingga melaporkan bahwa jaringan telah berfungsi dengan normal [sumber: network-iain-metro-sop-tipd-2024-p002-c0006].",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "Untuk mengetahui prosedur maintenance sistem, saya akan mencari informasi yang relevan di basis pengetahuan dokumen prosedur.",
+        "action": {
+          "name": "cari_dokumen",
+          "args": {
+            "kueri": "maintenance sistem pemeliharaan berkala prosedur"
+          },
+          "via": "rag"
+        },
+        "observation": {
+          "ditemukan": true,
+          "kemiripan_tertinggi": 0.835,
+          "skor_leksikal_tertinggi": 7.842832063174104,
+          "keputusan_gerbang": "lolos gerbang dense dan leksikal",
+          "hasil": [
+            {
+              "chunk_id": "network-iain-metro-sop-tipd-2024-p001-c0003",
+              "dokumen": "SOP Penanganan Gangguan Jaringan Komputer",
+              "halaman": 1,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8263700008392334,
+              "skor_leksikal": 6.473478272234075,
+              "teks": "          SOP di Lingk. Kementerian Agama                                              2.  Prosedur kegiatan pemeliharaan perangkat wifi ini mencakup melakukan\n                                                                                           monitoring accesspoint.\n                                                                                       3.  Prosedur kegiatan pemeliharaan perangkat jaringan ini mencakup\n                                                                                           melakukan pengecekan perangkat jaringan.\n\n TUJUAN                                                                               KETERKAITAN\n     1.   Menangani gangguan koneksi internet jaringan utama.                          1.  Identifikasi kebutuhan Sistem Keamanan Informasi\n     2.   Memasang perangkat accesspoint.                                              2.  Pemeliharaan Perangkat Keamanan Informasi\n     3.   Melakukan pemeliharaan kelayakan accesspoint.                                3.  Penanganan Insiden Keamanan Informasi\n     4.   Melakukan pemeliharaan kelayakan perangkat jaringan."
+            },
+            {
+              "chunk_id": "network-maintenance-surakarta-diskominfo-2022-p004-c0009",
+              "dokumen": "SOP Pemeliharaan Jaringan Internal",
+              "halaman": 4,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8349989056587219,
+              "skor_leksikal": 3.2410860581932592,
+              "teks": " 1     Mulai\n\n 2     Memerintahkan Monitoring dan Evaluasi Pemeliharaan                                                                                                                                                                  Disposisi untuk Monev            1 Jam       Perintah MONEV\n       Jaringan                                                                                                                                                                                                            Pemeliharaan Jaringan\n\n 3     Melakukan Monitoring dan Evaluasi Pemeliharaan Jaringan                                                                                                                                                             Perintah MONEV                   3 Jam       Dokumen MONEV\n\n 4     Menentukan objek/peralatan jaringan yang membutuhkan                                                                                                                                                                Dokumen MONEV                    60          Dokumen Pengadaan             Apabila kebutuhan untuk perbaikan tidak tersedia"
+            },
+            {
+              "chunk_id": "endpoint-maintenance-surakarta-setwan-2022-p004-c0010",
+              "dokumen": "SOP Pemeliharaan Komputer atau Laptop",
+              "halaman": 4,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8291388154029846,
+              "skor_leksikal": 3.389600940446387,
+              "teks": "                                                                                                                                     Pemeliharaan,      Menit     Pemeliharaan\n                                                                                                                                     ATK\n\n     6     Mengkonfirmasi kepada penyedia (jasa service                                                                              Telepon,           30        Surat Tugas\n           komputer/laptop )                                                                                                         komputer,          Menit\n                                                                                                                                     printer, ATK\n\n     7     Menerima tagihan pemeliharaan/perbaikan                                                                                   Kwitansi/Nota      5         Kwitansi/Nota\n           komputer/laptop                                                                                                                              Menit"
+            },
+            {
+              "chunk_id": "network-iain-metro-sop-tipd-2024-p002-c0006",
+              "dokumen": "SOP Penanganan Gangguan Jaringan Komputer",
+              "halaman": 2,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.8286153078079224,
+              "skor_leksikal": 3.1900722659022955,
+              "teks": "             gangguan\n\n     3.      Menganalisa dan                                                                Catatan gangguan/                30 Menit                      Jenis kerusakan/ gangguan serta\n             mengidentifikasi                                                               kerusakan                                                      rencana  tindakan\n             bentuk gangguan  serta\n             menyusun rencana\n             tindakan  penanganan\n\n     4.      Tindakan perbaikan/                                                            Jenis kerusakan/                 1 Jam                        Tindakan perbaikan/ penggantian\n             penggantian                                                                    gangguan\n\n     5.      Laporan                                                                        Buku catatan                                                   Jaringan berfungsi  dengan\n                                                                                            pemeliharaan                                                   normal\n\nProsedur Operasional Standar"
+            }
+          ]
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [
+      {
+        "chunk_id": "network-iain-metro-sop-tipd-2024-p001-c0003",
+        "dokumen": "SOP Penanganan Gangguan Jaringan Komputer",
+        "halaman": 1,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8263700008392334,
+        "skor_leksikal": 6.473478272234075
+      },
+      {
+        "chunk_id": "network-maintenance-surakarta-diskominfo-2022-p004-c0009",
+        "dokumen": "SOP Pemeliharaan Jaringan Internal",
+        "halaman": 4,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8349989056587219,
+        "skor_leksikal": 3.2410860581932592
+      },
+      {
+        "chunk_id": "network-iain-metro-sop-tipd-2024-p002-c0006",
+        "dokumen": "SOP Penanganan Gangguan Jaringan Komputer",
+        "halaman": 2,
+        "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+        "kemiripan": 0.8286153078079224,
+        "skor_leksikal": 3.1900722659022955
+      }
+    ],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 2.632,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

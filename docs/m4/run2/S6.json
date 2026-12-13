@@ -1,0 +1,56 @@
+{
+  "skenario": {
+    "id": "S6",
+    "judul": "Koreksi diri: format ID tiket tidak sempurna",
+    "input": "Cek status tiket nomor 8 dong.",
+    "harapan": {
+      "must_call": [
+        "cek_status_tiket"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Berikut adalah status terkini untuk tiket **TKT-0008**:\n\n- **Judul:** Jaringan gedung 9 mati total\n- **Kategori:** Jaringan\n- **Prioritas:** Kritis\n- **Status:** Diproses\n- **Pelapor:** pelapor-07\n- **Teknisi yang bertugas:** Gita (Unit: Jaringan)\n- **Deskripsi:** Seluruh titik jaringan di gedung 9 tidak ada sinyal.\n- **Terakhir diperbarui:** 06 November 2026, 15:45 WIB",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "cek_status_tiket",
+          "args": {
+            "ticket_id": "TKT-0008"
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "ditemukan": true,
+          "id": "TKT-0008",
+          "judul": "Jaringan gedung 9 mati total",
+          "deskripsi": "Seluruh titik jaringan di gedung 9 tidak ada sinyal.",
+          "kategori": "jaringan",
+          "prioritas": "kritis",
+          "status": "diproses",
+          "pelapor": "pelapor-07",
+          "dibuat": "2026-11-06T15:45:00+07:00",
+          "diperbarui": "2026-11-06T15:45:00+07:00",
+          "unit": "jaringan",
+          "teknisi": "Gita"
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 1.62,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

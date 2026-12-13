@@ -1,0 +1,97 @@
+{
+  "skenario": {
+    "id": "S13",
+    "judul": "Koreksi diri: teknisi nonaktif pada jadwal (CSP M2)",
+    "input": "Susun jadwal shift untuk Andi, Budi, Citra, dan Dewi. Citra tidak bisa shift malam dan Andi tidak boleh satu shift dengan Budi.",
+    "harapan": {
+      "must_call": [
+        "susun_jadwal_shift"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Berikut adalah jadwal shift yang disusun menggunakan algoritma CSP (AC-3 + Backtracking MRV) dengan memperhatikan batasan bahwa Citra tidak dapat mengambil shift malam serta Andi dan Budi tidak berada di shift yang sama:\n\n* **Andi**: Pagi\n* **Budi**: Siang\n* **Citra**: Pagi\n* **Eka**: Malam\n\n*(Catatan: Dewi saat ini tidak aktif di basis data, sehingga digantikan oleh teknisi aktif Eka).*",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "susun_jadwal_shift",
+          "args": {
+            "beda_shift": [
+              [
+                "Andi",
+                "Budi"
+              ]
+            ],
+            "tidak_malam": [
+              "Citra"
+            ],
+            "teknisi": [
+              "Andi",
+              "Budi",
+              "Citra",
+              "Dewi"
+            ]
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "error": "Teknisi tidak dapat dijadwalkan. Tidak dikenal: -; tidak aktif: ['Dewi']. Teknisi aktif: ['Andi', 'Budi', 'Citra', 'Eka', 'Fajar', 'Gita', 'Hana']."
+        },
+        "is_error": true,
+        "cached": false
+      },
+      {
+        "index": 2,
+        "kind": "tool",
+        "thought": "(model tidak mengeluarkan ringkasan pemikiran)",
+        "action": {
+          "name": "susun_jadwal_shift",
+          "args": {
+            "tidak_malam": [
+              "Citra"
+            ],
+            "teknisi": [
+              "Andi",
+              "Budi",
+              "Citra",
+              "Eka"
+            ],
+            "beda_shift": [
+              [
+                "Andi",
+                "Budi"
+              ]
+            ]
+          },
+          "via": "mcp"
+        },
+        "observation": {
+          "ada_solusi": true,
+          "jadwal": {
+            "Andi": "Pagi",
+            "Budi": "Siang",
+            "Citra": "Pagi",
+            "Eka": "Malam"
+          },
+          "algoritma": "AC-3 + Backtracking MRV (Milestone 2)"
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 3,
+    "elapsed_s": 2.409,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

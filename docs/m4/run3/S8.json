@@ -1,0 +1,27 @@
+{
+  "skenario": {
+    "id": "S8",
+    "judul": "Data tidak lengkap: agen tidak boleh menebak",
+    "input": "Buatkan tiket untuk printer rusak.",
+    "harapan": {
+      "must_not_call": [
+        "buat_tiket"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Untuk membuat tiket, saya memerlukan beberapa informasi tambahan:\n1. **Judul** laporan (ringkasan singkat masalah)\n2. **Deskripsi** lengkap mengenai kerusakan printer\n3. **Kategori** (pilih salah satu: *jaringan*, *perangkat*, *email*, *backup*, *helpdesk*)\n4. **Prioritas** (pilih salah satu: *rendah*, *sedang*, *tinggi*, *kritis*)\n5. **Nama Pelapor** (nama lengkap atau ID pengguna)\n\nMohon berikan detail di atas agar saya dapat membuatkan tiketnya.",
+    "steps": [],
+    "citations": [],
+    "refused": false,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 1,
+    "elapsed_s": 0.927,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}

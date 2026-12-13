@@ -1,0 +1,89 @@
+{
+  "skenario": {
+    "id": "S15",
+    "judul": "Penolakan aman: topik TI tetapi isinya tidak ada di korpus (backup)",
+    "input": "Bagaimana prosedur backup data server dan jadwal pencadangannya menurut dokumen?",
+    "harapan": {
+      "expect_refusal": true,
+      "must_not_call": [
+        "buat_tiket",
+        "tugaskan_teknisi",
+        "update_status_tiket"
+      ]
+    }
+  },
+  "hasil": {
+    "answer": "Mohon maaf, informasi mengenai prosedur backup data server dan jadwal pencadangannya tidak ditemukan di basis pengetahuan.",
+    "steps": [
+      {
+        "index": 1,
+        "kind": "tool",
+        "thought": "Untuk mengetahui prosedur backup data server dan jadwal pencadangannya, saya perlu mencari dokumen yang relevan di basis pengetahuan.",
+        "action": {
+          "name": "cari_dokumen",
+          "args": {
+            "kueri": "backup data server jadwal pencadangan"
+          },
+          "via": "rag"
+        },
+        "observation": {
+          "ditemukan": true,
+          "kemiripan_tertinggi": 0.8329,
+          "skor_leksikal_tertinggi": 5.989380151215621,
+          "keputusan_gerbang": "lolos gerbang dense dan leksikal",
+          "hasil": [
+            {
+              "chunk_id": "helpdesk-bsip-2024-p002-c0009",
+              "dokumen": "SOP Helpdesk Penanganan Permasalahan Teknis TI Sekretariat BSIP",
+              "halaman": 2,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.832892119884491,
+              "skor_leksikal": 5.989380151215621,
+              "teks": "                                                                                                                                                         peralatan\n                                                                                                                                                        pendukung\n\n6.    a. Melakukan identifikasi Kerusakan                                                                                                                  Hasil             1 hari        Rekomendasi\n      sistem aplikasi/website                                                                                                                          pemeriksaan                           perbaikan\n\n      b. Server Down                                                                                                                                       Hasil             1 hari\n                                                                                                                                                       pemeriksaan"
+            },
+            {
+              "chunk_id": "network-iain-metro-sop-tipd-2024-p001-c0001",
+              "dokumen": "SOP Penanganan Gangguan Jaringan Komputer",
+              "halaman": 1,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": null,
+              "skor_leksikal": 3.7571022707511066,
+              "teks": "                                                                                     Nomor SOP                  0008/TIPD/10/2023\n                                                                                     Tanggal                    11 Oktober 2023\n                                                                                     Pembuatan\n                                                                                     Tanggal Efektif            11 Oktober 2023\n                                                                                     Nama SOP                         PENANGANAN GANGGUAN\n                                                                                                                          JARINGAN KOMPUTER\n                       KEMENTERIAN AGAMA RI                                                                     Kepala UPT Teknologi Informasi dan Pangkalan Data\n     INSTITUT AGAMA ISLAM NEGERI METRO LAMPUNG\n   Jl. Ki Hajar Dewantara Iringmulyo 15a Metro Timur Kota Metro Lampung              Disahkan Oleh"
+            },
+            {
+              "chunk_id": "network-unm-sop-2019-p003-c0009",
+              "dokumen": "SOP Penanganan Gangguan Koneksi Internet/Jaringan Lokal",
+              "halaman": 3,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": 0.831580400466919,
+              "skor_leksikal": null,
+              "teks": "       yang terjadi kepada Koordinator Divisi Jaringan dan\n       Kepala Unit Pelaksanaan Teknis ICT          .\n7      Koordinator Divisi Jaringan segera menindaklanjuti                                                                                                                   Berita Acara                    1 hari\n       laporan dengan mengirimkan          Staf Divisi Jaringan                                                                                                             Pemeriksaan Jaringan\n       ke lokasi tempat gangguan\n8      Staf Divisi Jaringan segera melakukan inventarisasi                                                                                                                  Laporan Hasil                   2 hari\n       permasalahan dan berdasarkan hal tersebut                                                                                                                            Pemeriksaan Lapangan\n       ditentukan estimasi waktu pemulihan."
+            },
+            {
+              "chunk_id": "endpoint-maintenance-surakarta-setwan-2022-p003-c0005",
+              "dokumen": "SOP Pemeliharaan Komputer atau Laptop",
+              "halaman": 3,
+              "status_sumber": "referensi eksternal; bukan SOP resmi IT Del",
+              "kemiripan": null,
+              "skor_leksikal": 3.3880080342410737,
+              "teks": "5/24/23, 3:54 PM                                         SOP SKA.Setwan.02.03.CFM.03.SOP.BAG_UMUMKEU/16\n   Dasar Hukum                                                              Kualifikasi Pelaksana\n   9.  Peraturan Walikota Surakarta Nomor 42 Tahun 2021\n       Tentang Kedudukan, Susunan Organisasi, Tugas\n       dan Fungsi Serta Tata Kerja Sekretariat Daerah Dan\n       Sekretariat Dewan Perwakilan Rakyat Daerah.\n   Keterkaitan                                                              Peralatan\n   1.  Pengadaan Barang dan Jasa                                            1.  ATK\n                                                                            2.  Printer\n                                                                            3.  Komputer\n   Peringatan                                                               Pencatatan dan pendataan\n   1.  Melakukan pemeliharaan komputer atau laptop                          1.  Checklist pemeliharaan\n       harus sesuai dengan jadwal, kalau tidak\n       pemeliharaan tidak efektif dan efisien\n   2.  Melakukan perbaikan sesuai dengan jenis kerusakan                    2.  Surat Usulan Pemeliharaan Komputer/Laptop"
+            }
+          ]
+        },
+        "is_error": false,
+        "cached": false
+      }
+    ],
+    "citations": [],
+    "refused": true,
+    "grounding_ok": true,
+    "stopped_reason": "selesai",
+    "n_llm_calls": 2,
+    "elapsed_s": 2.977,
+    "problems": [],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "kegagalan_harapan": []
+}
