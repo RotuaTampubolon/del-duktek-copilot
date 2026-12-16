@@ -7,6 +7,7 @@ bahwa sumber ada dan dapat ditelusuri; ini TIDAK membuktikan bahwa kalimatnya se
 from __future__ import annotations
 
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field
 
 REFUSAL_MARKER = "[TIDAK_DITEMUKAN]"
@@ -65,16 +66,21 @@ def verify_answer(
     retrieved_ids: set[str],
     rag_called: bool,
     operational_data_used: bool,
+    prior_ids: Collection[str] = (),
 ) -> GroundingReport:
     """Aturan:
     A. Sitasi harus sah: semua chunk_id yang dikutip pernah dikembalikan oleh cari_dokumen.
     B. Bila cari_dokumen mengembalikan hasil dan jawaban bukan penolakan, jawaban harus memuat >= 1 sitasi.
     C. Bila cari_dokumen dipanggil tetapi tidak pernah mengembalikan hasil dan tidak ada data operasional
        yang dipakai, jawaban harus berupa penolakan.
+
+    ``prior_ids`` (Milestone 5, percakapan multi-turn): chunk_id yang diambil pada giliran SEBELUMNYA dalam sesi yang sama.
+    Id tersebut sah untuk dikutip (aturan A), tetapi tidak mewajibkan sitasi pada giliran ini (aturan B dan C hanya
+    melihat hasil pencarian giliran ini). Sesi lain tidak pernah berbagi ``prior_ids``.
     """
     refused = REFUSAL_MARKER in text
     cited = extract_citations(text)
-    unknown = [c for c in cited if c not in retrieved_ids]
+    unknown = [c for c in cited if c not in retrieved_ids and c not in prior_ids]
     problems: list[str] = []
     if unknown:
         problems.append(f"Sitasi tidak sah (tidak ada pada hasil pencarian): {', '.join(unknown)}.")
