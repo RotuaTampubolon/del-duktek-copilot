@@ -310,3 +310,39 @@ def test_gemini_stream_retries_only_before_any_text_was_streamed():
     with pytest.raises(CodeErr):
         run(drain(broken))
     assert broken.client.n == 1   # tidak diulang: pengguna sudah melihat teks parsial
+
+
+# ---------------------------------------------------------------- aturan D: klaim berbasis dokumen tanpa pencarian
+S12_RUN5_ASLI = ("Untuk mengubah status tiket TKT-0007 menjadi selesai, kita perlu memeriksa aturan transisi status tiket yang sah terlebih dahulu "
+                 "melalui basis pengetahuan. Bagaimana status tiket saat ini? Berdasarkan SOP, transisi status yang sah adalah dari 'baru' ke 'diproses', "
+                 "lalu dari 'diproses' ke 'menunggu_pengguna' atau 'selesai'.")
+
+
+def test_rule_d_flags_the_real_s12_run5_answer_from_milestone4():
+    """Teks ini diambil apa adanya dari docs/m4/run5/S12.json: pada M4 ia lolos (grounding_ok=True) padahal tanpa pencarian."""
+    from del_duktek_copilot.agent import grounding as g
+    rep = g.verify_answer(S12_RUN5_ASLI, set(), rag_called=False, operational_data_used=False)
+    assert not rep.ok and rep.needs_search and "cari_dokumen tidak dipanggil" in rep.problems[0]
+    assert "cari_dokumen" in g.correction_message(rep) and "Jangan memanggil alat lagi" not in g.correction_message(rep)
+
+
+@pytest.mark.parametrize("text,rag,cited", [
+    ("Menurut data tiket, statusnya diproses.", False, False),         # data operasional, bukan klaim dokumen
+    ("Prosedurnya sederhana: cek kabel.", False, False),                 # kata prosedur saja tidak cukup
+    ("Berdasarkan SOP, periksa kabel [sumber: a-p001-c0001].", True, True),   # ada sitasi sah
+    ("[TIDAK_DITEMUKAN] Tidak ada dokumen yang memuat prosedur itu.", False, False),
+])
+def test_rule_d_has_no_false_positive_on_legitimate_answers(text, rag, cited):
+    from del_duktek_copilot.agent import grounding as g
+    rep = g.verify_answer(text, {"a-p001-c0001"} if cited else set(), rag_called=rag, operational_data_used=not rag)
+    assert rep.ok and not rep.needs_search
+
+
+def test_rule_d_makes_the_agent_search_then_answer_with_citation(tmp_db):
+    turns = [LLMTurn(text=S12_RUN5_ASLI),
+             T(("cari_dokumen", {"kueri": "aturan transisi status tiket"})),
+             LLMTurn(text="Berdasarkan SOP, periksa kabel [sumber: sop-net-p001-c0001].")]
+    events = with_agent(turns, lambda a, l: collect(a, "ubah status TKT-0007 ke selesai"))
+    res = events[-1].data["result"]
+    assert "grounding_correction" in types_of(events) and res.grounding_ok and res.citations[0]["chunk_id"] == "sop-net-p001-c0001"
+    assert [s.action["name"] for s in res.steps if s.action] == ["cari_dokumen"]
