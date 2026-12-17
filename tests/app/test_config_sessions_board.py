@@ -134,3 +134,13 @@ def test_board_abort_and_server_state():
     assert tool(b, "cek_status_tiket")["status"] == ERROR
     b.set_server(False, "terputus")
     assert b.snapshot()["server"]["connected"] is False and b.snapshot()["server"]["detail"] == "terputus"
+
+
+def test_first_connection_is_not_counted_as_a_reconnect():
+    from del_duktek_copilot.app.tool_status import ToolStatusBoard
+    b = ToolStatusBoard()
+    b.set_server(True, "terhubung")
+    assert b.snapshot()["server"]["reconnects"] == 0
+    b.set_server(False, "terputus")
+    b.set_server(True, "terhubung lagi")
+    assert b.snapshot()["server"]["reconnects"] == 1

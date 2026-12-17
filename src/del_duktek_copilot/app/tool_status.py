@@ -39,9 +39,9 @@ class ToolStatusBoard:
     # ---- koneksi server MCP
     def set_server(self, connected: bool, detail: str = "") -> None:
         with self._mu:
-            was = self._server["connected"]
+            was, ever = self._server["connected"], self._server["since"] is not None
             self._server.update(connected=connected, detail=detail or ("terhubung" if connected else "terputus"), since=time.time())
-            if connected and not was and self._server["since"] is not None and self._tools:
+            if connected and not was and ever:       # hanya sambungan KEDUA dan seterusnya yang dihitung sambung ulang
                 self._server["reconnects"] += 1
 
     def register(self, specs: Iterable[Any], rag_name: str = "cari_dokumen") -> None:

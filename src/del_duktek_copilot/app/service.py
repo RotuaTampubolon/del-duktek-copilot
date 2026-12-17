@@ -7,6 +7,7 @@ Agen, retriever, LLM, dan klien MCP bersifat tanpa-keadaan-percakapan; seluruh k
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import sys
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -30,6 +31,22 @@ class UnavailableRetriever:
 
     def search(self, query: str, k: int = 4):
         raise RuntimeError(f"Basis pengetahuan tidak tersedia: {self.reason}")
+
+
+TRACE_EVENTS = frozenset({"tool_start", "tool_end", "approval_required", "grounding_correction", "draft_reset"})
+PREVIEW_CHARS = 1500
+
+
+def trace_entry(ev: AgentEvent) -> Optional[dict]:
+    """Entri jejak yang aman ditampilkan: alasan pemilihan alat, alat, argumen, hasil (dipotong), dan latensi.
+    Ringkasan pemikiran internal model (``thoughts``) tidak pernah ada di peristiwa, jadi tidak mungkin bocor lewat sini."""
+    if ev.type not in TRACE_EVENTS:
+        return None
+    entry = {"type": ev.type, **{k: v for k, v in ev.data.items() if k != "observation"}}
+    if ev.type == "tool_end":
+        raw = json.dumps(ev.data.get("observation"), ensure_ascii=False, default=str)
+        entry["preview"] = raw if len(raw) <= PREVIEW_CHARS else raw[:PREVIEW_CHARS] + "…"
+    return entry
 
 
 def friendly_error(exc: BaseException) -> tuple[str, str]:
@@ -251,12 +268,13 @@ class CopilotService:
                             running.append(ev.data["name"])
                         elif ev.type == "tool_end" and ev.data["name"] in running:
                             running.remove(ev.data["name"])
-                        if ev.type in {"tool_start", "tool_end", "approval_required", "grounding_correction", "draft_reset"}:
-                            trace.append({"type": ev.type, **{k: v for k, v in ev.data.items() if k != "observation"}})
+                        entry = trace_entry(ev)
+                        if entry is not None:
+                            trace.append(entry)
                         if ev.type == "final":
                             res: AgentResult = ev.data["result"]
                             session.commit_turn(TurnRecord(text, res.answer, res.clean_answer or res.answer, list(res.citations), trace,
-                                                           res.stopped_reason, res.grounding_ok, res.elapsed_s, list(res.models_used)))
+                                                           res.stopped_reason, res.grounding_ok, res.elapsed_s, list(res.models_used), res.refused))
                         yield ev
                 except asyncio.CancelledError:
                     raise

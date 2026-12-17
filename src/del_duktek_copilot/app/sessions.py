@@ -24,6 +24,7 @@ class TurnRecord:
     grounding_ok: bool = True
     elapsed_s: float = 0.0
     models: list[str] = field(default_factory=list)
+    refused: bool = False
 
 
 @dataclass
@@ -39,8 +40,16 @@ class ChatSession:
     last_used: float
     turns: list[TurnRecord] = field(default_factory=list)
     known_sources: dict[str, dict] = field(default_factory=dict)
+    source_numbers: dict[str, int] = field(default_factory=dict)   # chunk_id -> nomor rujukan [n], stabil sepanjang sesi
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     pending: Optional[PendingApproval] = None
+
+    def number_for(self, chunk_id: str) -> int:
+        """Nomor rujukan sumber untuk tampilan. Diberikan saat pertama kali dibutuhkan dan tidak berubah lagi dalam sesi,
+        sehingga [1] pada jawaban lama tetap menunjuk sumber yang sama dengan panel sumber."""
+        if chunk_id not in self.source_numbers:
+            self.source_numbers[chunk_id] = len(self.source_numbers) + 1
+        return self.source_numbers[chunk_id]
 
     def history_messages(self, max_turns: int) -> list[Message]:
         msgs: list[Message] = []
@@ -59,6 +68,7 @@ class ChatSession:
             return None
         rec = self.turns.pop()
         self.known_sources = {s["chunk_id"]: s for t in self.turns for s in t.sources}
+        self.source_numbers = {k: v for k, v in self.source_numbers.items() if k in self.known_sources}
         return rec
 
 
