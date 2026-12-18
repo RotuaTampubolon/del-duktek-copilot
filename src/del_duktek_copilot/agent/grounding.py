@@ -7,10 +7,15 @@ bahwa sumber ada dan dapat ditelusuri; ini TIDAK membuktikan bahwa kalimatnya se
 from __future__ import annotations
 
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field
 
 REFUSAL_MARKER = "[TIDAK_DITEMUKAN]"
 _CITE_RE = re.compile(r"\[sumber:\s*([^\]]+)\]", re.IGNORECASE)
+# Klaim bahwa jawaban bersandar pada dokumen/SOP (aturan D, Milestone 5). Sengaja sempit: hanya frasa pengakuan sumber,
+# bukan kata "prosedur" sendirian, agar jawaban biasa tidak ditandai keliru.
+_DOC_CLAIM_RE = re.compile(r"\b(berdasarkan|menurut|sesuai|merujuk(?:\s+pada)?|mengacu(?:\s+pada)?)\s+(?:dokumen|sop|prosedur|panduan|kebijakan|basis\s+pengetahuan)\b",
+                           re.IGNORECASE)
 
 SYSTEM_PROMPT = f"""Anda adalah Del-Duktek Copilot, asisten dukungan TI untuk Institut Teknologi Del.
 Anda memiliki dua jenis kemampuan:
@@ -47,6 +52,7 @@ class GroundingReport:
     cited_ids: list[str] = field(default_factory=list)
     unknown_ids: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
+    needs_search: bool = False   # True bila perbaikannya adalah memanggil cari_dokumen (aturan D)
 
 
 def extract_citations(text: str) -> list[str]:
@@ -65,16 +71,25 @@ def verify_answer(
     retrieved_ids: set[str],
     rag_called: bool,
     operational_data_used: bool,
+    prior_ids: Collection[str] = (),
 ) -> GroundingReport:
     """Aturan:
     A. Sitasi harus sah: semua chunk_id yang dikutip pernah dikembalikan oleh cari_dokumen.
     B. Bila cari_dokumen mengembalikan hasil dan jawaban bukan penolakan, jawaban harus memuat >= 1 sitasi.
     C. Bila cari_dokumen dipanggil tetapi tidak pernah mengembalikan hasil dan tidak ada data operasional
        yang dipakai, jawaban harus berupa penolakan.
+
+    D. (Milestone 5) Jawaban yang mengaku bersandar pada dokumen/SOP ("berdasarkan SOP ...") tanpa satu pun sitasi, padahal
+       cari_dokumen tidak dipanggil pada giliran ini, dianggap klaim tanpa dasar. Ini menutup celah giliran tanpa
+       pencarian yang lolos pada Milestone 4. Pemeriksaan ini berbasis frasa, jadi hanya menangkap pengakuan eksplisit.
+
+    ``prior_ids`` (Milestone 5, percakapan multi-turn): chunk_id yang diambil pada giliran SEBELUMNYA dalam sesi yang sama.
+    Id tersebut sah untuk dikutip (aturan A), tetapi tidak mewajibkan sitasi pada giliran ini (aturan B dan C hanya
+    melihat hasil pencarian giliran ini). Sesi lain tidak pernah berbagi ``prior_ids``.
     """
     refused = REFUSAL_MARKER in text
     cited = extract_citations(text)
-    unknown = [c for c in cited if c not in retrieved_ids]
+    unknown = [c for c in cited if c not in retrieved_ids and c not in prior_ids]
     problems: list[str] = []
     if unknown:
         problems.append(f"Sitasi tidak sah (tidak ada pada hasil pencarian): {', '.join(unknown)}.")
@@ -82,10 +97,20 @@ def verify_answer(
         problems.append("Jawaban memakai hasil pencarian dokumen tetapi tidak memuat sitasi [sumber: chunk_id].")
     if rag_called and not retrieved_ids and not operational_data_used and not refused:
         problems.append(f"Pencarian dokumen tidak menemukan apa pun; jawaban harus berupa penolakan yang diawali {REFUSAL_MARKER}.")
-    return GroundingReport(ok=not problems, refused=refused, cited_ids=cited, unknown_ids=unknown, problems=problems)
+    needs_search = False
+    if not rag_called and not cited and not refused and _DOC_CLAIM_RE.search(text):
+        problems.append("Jawaban mengaku berdasarkan dokumen/SOP, tetapi cari_dokumen tidak dipanggil dan tidak ada sitasi [sumber: chunk_id].")
+        needs_search = True
+    return GroundingReport(ok=not problems, refused=refused, cited_ids=cited, unknown_ids=unknown, problems=problems, needs_search=needs_search)
 
 
 def correction_message(report: GroundingReport) -> str:
+    if report.needs_search:
+        return (
+            "Verifikasi jawaban gagal: " + " ".join(report.problems) +
+            " Panggil cari_dokumen untuk memperoleh sumbernya lalu jawab dengan sitasi [sumber: chunk_id], "
+            f"atau jawab tanpa mengaku berdasarkan dokumen. Bila dokumennya tidak ditemukan, tolak dengan {REFUSAL_MARKER}."
+        )
     return (
         "Verifikasi jawaban gagal: " + " ".join(report.problems) +
         " Perbaiki jawaban Anda: hanya kutip chunk_id dari hasil cari_dokumen, atau tolak dengan "
