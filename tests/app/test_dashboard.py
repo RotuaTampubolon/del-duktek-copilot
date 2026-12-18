@@ -205,3 +205,155 @@ def test_unavailable_knowledge_base_is_reported_but_operational_tools_still_work
         return d, svc, await collect(d, "Cek layanan wifi", [], sid)
     d, svc, outs = run(go())
     assert "Layanan dicek." in last(outs, d.chatbot)[-1]["content"] and gr is not None
+
+
+# ------------------------------------------------------------------ Tahap 4: ulangi, batalkan, sunting, umpan balik, ekspor
+import warnings
+from types import SimpleNamespace
+
+
+def doc_turns(final):
+    return [T(("cari_dokumen", {"kueri": "gangguan jaringan"}), text="Saya cari prosedurnya."), LLMTurn(text=f"{final} [sumber: {CID}].")]
+
+
+def interactive(update):
+    return update.get("interactive") if isinstance(update, dict) else None
+
+
+def caught(fn):
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        r = run(fn())
+    return r, " ".join(str(x.message) for x in w)
+
+
+def test_controls_are_locked_while_running_and_unlocked_after(tmp_db):
+    async def go():
+        d = dash(make(doc_turns("Versi satu"))); sid = (await d.on_load())[d.sid]
+        return d, await collect(d, "Jaringan mati?", [], sid)
+    d, outs = run(go())
+    first, final = outs[0], outs[-1]
+    assert [interactive(first[c]) for c in (d.retry_btn, d.undo_btn, d.edit_btn, d.send)] == [False] * 4 and interactive(first[d.stop]) is True
+    assert [interactive(final[c]) for c in (d.retry_btn, d.undo_btn, d.edit_btn, d.send)] == [True] * 4 and interactive(final[d.stop]) is False
+
+
+def test_retry_regenerates_the_last_answer_without_duplicating_the_turn(tmp_db):
+    async def go():
+        svc = make(doc_turns("Versi satu") + doc_turns("Versi dua")); d = dash(svc); sid = (await d.on_load())[d.sid]
+        o1 = await collect(d, "Jaringan mati?", [], sid)
+        outs = []
+        async for o in d.on_retry(last(o1, d.chatbot), sid):
+            outs.append(o)
+        return d, svc, sid, outs
+    d, svc, sid, outs = run(go())
+    chat = last(outs, d.chatbot)
+    assert len(chat) == 2 and chat[0]["content"] == "Jaringan mati?" and "Versi dua" in chat[1]["content"] and "Versi satu" not in chat[1]["content"]
+    s = svc.sessions.get(sid)
+    assert len(s.turns) == 1 and s.turns[0].user == "Jaringan mati?" and list(s.known_sources) == [CID] and s.number_for(CID) == 1
+
+
+def test_retry_is_refused_after_a_write_so_data_is_never_written_twice(tmp_db):
+    async def go():
+        llm = ScriptedLLM([T(("buat_tiket", TICKET)), LLMTurn(text="Tiket dibuat.")])
+        svc = make(llm=llm); d = dash(svc); sid = (await d.on_load())[d.sid]
+
+        async def approve(o):
+            if visible(o.get(d.approval_box)):
+                await d.on_approve(sid)
+        o1 = await collect(d, "Buat tiket", [], sid, approve)
+        n_calls, n_tickets = len(llm.calls), ticket_count()
+        outs = [o async for o in d.on_retry(last(o1, d.chatbot), sid)]
+        return d, svc, sid, llm, n_calls, n_tickets, outs
+    (d, svc, sid, llm, n_calls, n_tickets, outs), msg = caught(go)
+    assert outs == [] and len(llm.calls) == n_calls and ticket_count() == n_tickets and len(svc.sessions.get(sid).turns) == 1
+    assert "tidak diulang otomatis" in msg and "buat_tiket" in msg
+
+
+def test_undo_removes_the_turn_but_warns_that_data_changes_stay(tmp_db):
+    async def go():
+        svc = make([T(("buat_tiket", TICKET)), LLMTurn(text="Tiket dibuat.")]); d = dash(svc); sid = (await d.on_load())[d.sid]
+
+        async def approve(o):
+            if visible(o.get(d.approval_box)):
+                await d.on_approve(sid)
+        o1 = await collect(d, "Buat tiket", [], sid, approve)
+        n = ticket_count()
+        return d, svc, sid, n, await d.on_undo(last(o1, d.chatbot), sid)
+    (d, svc, sid, n, out), msg = caught(go)
+    assert out[d.chatbot] == [] and svc.sessions.get(sid).turns == [] and ticket_count() == n
+    assert "TIDAK dibatalkan" in msg and "buat_tiket" in msg
+    assert interactive(out[d.undo_btn]) is False and "Belum ada jawaban" in out[d.sources_html]
+
+
+def test_edit_moves_the_last_message_back_to_the_input_box(tmp_db):
+    async def go():
+        svc = make(doc_turns("Versi satu")); d = dash(svc); sid = (await d.on_load())[d.sid]
+        o1 = await collect(d, "Jaringan mati di lab?", [], sid)
+        return d, svc, sid, await d.on_edit_last(last(o1, d.chatbot), sid)
+    d, svc, sid, out = run(go())
+    assert out[d.txt]["value"] == "Jaringan mati di lab?" and out[d.chatbot] == [] and svc.sessions.get(sid).turns == []
+    assert interactive(out[d.txt]) is True
+
+
+def test_undo_after_a_failed_turn_only_trims_the_view_and_keeps_committed_history(tmp_db):
+    def boom(history):
+        raise ConnectionError("putus")
+
+    async def go():
+        svc = make(doc_turns("Versi satu") + [boom]); d = dash(svc); sid = (await d.on_load())[d.sid]
+        o1 = await collect(d, "Pertanyaan pertama", [], sid)
+        o2 = await collect(d, "Pertanyaan kedua", last(o1, d.chatbot), sid)
+        assert last(o2, d.chatbot)[-1]["content"].startswith("⚠️") and len(svc.sessions.get(sid).turns) == 1
+        return d, svc, sid, await d.on_undo(last(o2, d.chatbot), sid)
+    d, svc, sid, out = run(go())
+    assert [m["role"] for m in out[d.chatbot]] == ["user", "assistant"] and out[d.chatbot][0]["content"] == "Pertanyaan pertama"
+    assert len(svc.sessions.get(sid).turns) == 1
+
+
+def test_rewind_is_refused_while_the_agent_is_running(tmp_db):
+    async def go():
+        svc = make(doc_turns("Versi satu")); d = dash(svc); sid = (await d.on_load())[d.sid]
+        o1 = await collect(d, "Jaringan mati?", [], sid)
+        s = svc.sessions.get(sid)
+        await s.lock.acquire()
+        try:
+            return d, s, await d.on_undo(last(o1, d.chatbot), sid), await d.on_edit_last(last(o1, d.chatbot), sid)
+        finally:
+            s.lock.release()
+    (d, s, undo, edit), msg = caught(go)
+    assert undo == {} and edit == {} and len(s.turns) == 1 and "masih bekerja" in msg
+
+
+def test_feedback_is_stored_per_turn_and_export_contains_the_evidence_without_secrets(tmp_db):
+    async def go():
+        svc = make(doc_turns("Versi satu")); d = dash(svc); sid = (await d.on_load())[d.sid]
+        await collect(d, "Jaringan mati?", [], sid)
+        await d.on_like(sid, SimpleNamespace(index=1, liked=True))
+        await d.on_like(sid, SimpleNamespace(index=99, liked=False))            # indeks tak valid diabaikan
+        return d, svc, sid, await d.on_export(sid), await d.on_export(None)
+    d, svc, sid, exp, none = run(go())
+    assert svc.sessions.get(sid).feedback == {0: True} and none[d.export_file]["visible"] is False
+    path = exp[d.export_file]["value"]
+    doc = json.loads(open(path, encoding="utf-8").read())
+    t = doc["giliran"][0]
+    assert t["pertanyaan" if "pertanyaan" in t else "user"] == "Jaringan mati?" and t["umpan_balik"] is True and t["sources"][0]["chunk_id"] == CID
+    assert any(e["type"] == "tool_end" for e in t["trace"]) and "api_key" not in json.dumps(doc).lower() and doc["konfigurasi"]["ambang_dense"] > 0
+
+
+def test_gradio6_block_list_message_content_is_understood(tmp_db):
+    """Gradio 6 mengirim balik riwayat dengan isi pesan berupa daftar blok, bukan string. Regresi dari uji peramban nyata."""
+    def blocks(role, text):
+        return {"role": role, "content": [{"type": "text", "text": text}], "metadata": None, "options": None}
+
+    async def go():
+        svc = make(doc_turns("Versi satu") + doc_turns("Versi dua") + doc_turns("Versi tiga")); d = dash(svc); sid = (await d.on_load())[d.sid]
+        o1 = await collect(d, "Jaringan mati?", [], sid)
+        browser_hist = [blocks("user", "Jaringan mati?"), blocks("assistant", last(o1, d.chatbot)[1]["content"])]
+        retried = [o async for o in d.on_retry(browser_hist, sid)]
+        edited = await d.on_edit_last([blocks("user", "Jaringan mati?"), blocks("assistant", "Versi dua [1]")], sid)
+        stopped = await d.on_stop([blocks("user", "x"), blocks("assistant", "Setengah")], sid)
+        return d, retried, edited, stopped
+    d, retried, edited, stopped = run(go())
+    assert last(retried, d.chatbot)[0]["content"] == "Jaringan mati?" and "Versi dua" in last(retried, d.chatbot)[1]["content"]
+    assert edited[d.txt]["value"] == "Jaringan mati?"
+    assert "Setengah" in stopped[d.chatbot][-1]["content"] and "[{" not in stopped[d.chatbot][-1]["content"]

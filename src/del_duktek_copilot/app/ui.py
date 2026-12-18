@@ -7,8 +7,11 @@ persetujuan (handler sinkron dijalankan Gradio di thread lain dan tidak aman unt
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import sys
+import tempfile
+import time
 from pathlib import Path
 from typing import Any, AsyncIterator, Optional
 
@@ -35,6 +38,47 @@ PLACEHOLDER = ("### Del-Duktek Copilot\nAsisten dukungan TI Institut Teknologi D
 def snap(history: list[dict]) -> list[dict]:
     """Salinan riwayat untuk dikirim ke UI, agar pembaruan yang sudah dikirim tidak ikut berubah saat riwayat diubah lagi."""
     return [dict(m) for m in history]
+
+
+def content_text(content: Any) -> str:
+    """Teks dari isi pesan Chatbot. Gradio 6 mengirim balik isi pesan sebagai daftar blok ``[{"type": "text", "text": ...}]``,
+    bukan string, sehingga semua pembacaan riwayat dari UI harus lewat fungsi ini."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, dict):
+        return str(content.get("text") or content.get("value") or "") if content.get("type", "text") == "text" else ""
+    if isinstance(content, (list, tuple)):
+        return "".join(content_text(c) for c in content)
+    return str(content)
+
+
+def norm_history(history: Optional[list]) -> list[dict]:
+    """Riwayat dari UI -> daftar {role, content: str}. Pesan non-teks (berkas, gambar) tidak dipakai di dasbor ini."""
+    return [{"role": m.get("role"), "content": content_text(m.get("content"))} for m in (history or []) if isinstance(m, dict)]
+
+
+def wrote_data(turn) -> list[str]:
+    """Nama alat tulis yang BENAR-BENAR dijalankan (hasil ok) pada sebuah giliran. Membatalkan atau mengulang giliran tidak
+    membatalkan perubahan data ini, jadi UI harus memberi tahu pengguna (dan menolak 'ulangi' agar tidak menulis dua kali)."""
+    read_only = {e["step"]: e.get("read_only") for e in turn.trace if e.get("type") == "tool_start"}
+    names = [e["name"] for e in turn.trace if e.get("type") == "tool_end" and e.get("outcome") == "ok" and read_only.get(e.get("step")) is False]
+    return list(dict.fromkeys(names))
+
+
+def trim_last_pair(history: list[dict]) -> list[dict]:
+    """Buang pasangan pesan terakhir (jawaban asisten lalu pertanyaan pengguna) dari tampilan."""
+    h = norm_history(history)
+    while h and h[-1].get("role") == "assistant":
+        h.pop()
+    if h and h[-1].get("role") == "user":
+        h.pop()
+    return h
+
+
+def last_user_text(history: list[dict]) -> str:
+    return next((content_text(m.get("content")) for m in reversed(history) if m.get("role") == "user"), "")
 
 
 class Dashboard:
@@ -65,6 +109,16 @@ class Dashboard:
     def _status_html(self) -> str:
         return render_status(self.svc.status())
 
+    def _controls(self, *, running: bool, has_chat: bool) -> dict:
+        """Status tombol: saat agen berjalan hanya 'Hentikan' yang aktif; Ulangi/Batalkan/Sunting butuh adanya percakapan."""
+        free = not running
+        return {self.txt: gr.update(interactive=free), self.send: gr.update(interactive=free), self.stop: gr.update(interactive=running),
+                self.retry_btn: gr.update(interactive=free and has_chat), self.undo_btn: gr.update(interactive=free and has_chat),
+                self.edit_btn: gr.update(interactive=free and has_chat)}
+
+    def _panels(self, sid: Optional[str]) -> dict:
+        return {self.sources_html: self._sources_view(sid), self.trace_html: render_trace(self._history_view(sid)), self.status_html: self._status_html()}
+
     def _header_html(self) -> str:
         return ('<div class="dd-head"><div><h1>Del-Duktek Copilot</h1><div class="dd-sub">Agen ReAct + MCP + basis pengetahuan hibrida, '
                 'Institut Teknologi Del</div></div></div>')
@@ -82,7 +136,7 @@ class Dashboard:
         return self._status_html()
 
     async def on_submit(self, message: str, history: Optional[list], sid: Optional[str]) -> AsyncIterator[dict]:
-        history = [dict(m) for m in (history or [])]
+        history = norm_history(history)
         text = (message or "").strip()
         if not text:
             gr.Warning("Pesan kosong. Ketik pertanyaan atau perintah Anda.")
@@ -94,8 +148,8 @@ class Dashboard:
         session = self.svc.sessions.get(sid)
         assert session is not None
         history += [{"role": "user", "content": text}, {"role": "assistant", "content": "⏳ Memproses…"}]
-        busy = {self.sid: sid, self.chatbot: snap(history), self.txt: gr.update(value="", interactive=False), self.send: gr.update(interactive=False),
-                self.stop: gr.update(interactive=True), self.approval_box: gr.update(visible=False)}
+        busy = {self.sid: sid, self.chatbot: snap(history), **self._controls(running=True, has_chat=True), self.approval_box: gr.update(visible=False)}
+        busy[self.txt] = gr.update(value="", interactive=False)
         yield busy
 
         draft, status_line = "", "⏳ Menganalisis pertanyaan…"
@@ -150,7 +204,7 @@ class Dashboard:
                     draft = ""
                     status_line = "🔍 Memeriksa sitasi dan memperbaiki jawaban…"
                     history[-1]["content"] = status_line
-                    out[self.chatbot] = history
+                    out[self.chatbot] = snap(history)
             elif ev.type == "final":
                 res = ev.data["result"]
                 number_for, known = self._numberer(sid)
@@ -169,17 +223,16 @@ class Dashboard:
                        self.trace_html: render_trace(self._history_view(sid), live=live if live["trace"] else None)}
             if out:
                 yield out
-        yield {self.txt: gr.update(interactive=True), self.send: gr.update(interactive=True), self.stop: gr.update(interactive=False),
-               self.approval_box: gr.update(visible=False), self.status_html: self._status_html()}
+        yield {**self._controls(running=False, has_chat=True), self.approval_box: gr.update(visible=False), self.status_html: self._status_html()}
 
     async def on_stop(self, history: Optional[list], sid: Optional[str]) -> dict:
-        history = [dict(m) for m in (history or [])]
-        if history and history[-1].get("role") == "assistant" and "⏹" not in str(history[-1].get("content")):
-            partial = str(history[-1].get("content") or "")
+        history = norm_history(history)
+        if history and history[-1].get("role") == "assistant" and "⏹" not in history[-1]["content"]:
+            partial = history[-1]["content"]
             partial = "" if partial.startswith(("⏳", "🔧", "🔍", "✋")) else partial + "\n\n"
             history[-1]["content"] = partial + "⏹ _Dihentikan oleh pengguna. Giliran ini tidak masuk ke konteks percakapan._"
-        return {self.chatbot: snap(history), self.txt: gr.update(interactive=True), self.send: gr.update(interactive=True),
-                self.stop: gr.update(interactive=False), self.approval_box: gr.update(visible=False), self.status_html: self._status_html()}
+        return {self.chatbot: snap(history), **self._controls(running=False, has_chat=bool(history)), self.approval_box: gr.update(visible=False),
+                self.status_html: self._status_html()}
 
     def _decide(self, sid: Optional[str], decision: ApprovalDecision) -> dict:
         if not (sid and self.svc.resolve_approval(sid, decision)):
@@ -207,8 +260,86 @@ class Dashboard:
             self.svc.sessions.delete(sid)
         new = self.svc.new_session()
         return {self.sid: new, self.chatbot: [], self.sources_html: self._sources_view(new), self.trace_html: render_trace([]),
-                self.txt: gr.update(value="", interactive=True), self.send: gr.update(interactive=True), self.stop: gr.update(interactive=False),
-                self.approval_box: gr.update(visible=False), self.status_html: self._status_html()}
+                **self._controls(running=False, has_chat=False), self.txt: gr.update(value="", interactive=True),
+                self.approval_box: gr.update(visible=False), self.status_html: self._status_html(), self.export_file: gr.update(visible=False, value=None)}
+
+    # ------------------------------------------------------------------ kendali giliran (Tahap 4)
+    def _rewind(self, history: Optional[list], sid: Optional[str], *, verb: str) -> Optional[tuple[list[dict], Optional[object]]]:
+        """Mundurkan satu giliran terakhir pada tampilan dan (bila sudah tercatat di server) pada sesi. None bila tidak bisa."""
+        history = norm_history(history)
+        s = self.svc.sessions.get(sid)
+        if not history:
+            gr.Info("Belum ada percakapan.")
+            return None
+        if s is not None and s.lock.locked():
+            gr.Warning(f"Agen masih bekerja. Hentikan dulu sebelum {verb}.")
+            return None
+        n_user = sum(1 for m in history if m.get("role") == "user")
+        committed = s is not None and n_user <= len(s.turns)      # pasangan terakhir yang gagal/dihentikan tidak pernah dicatat di server
+        rec = s.drop_last_turn() if committed else None
+        return trim_last_pair(history), rec
+
+    async def on_undo(self, history: Optional[list], sid: Optional[str]) -> dict:
+        r = self._rewind(history, sid, verb="membatalkan giliran")
+        if r is None:
+            return {}
+        new_hist, rec = r
+        if rec is not None and (w := wrote_data(rec)):
+            gr.Warning("Giliran dibatalkan dari percakapan, tetapi perubahan data yang sudah terjadi TIDAK dibatalkan: " + ", ".join(w) + ".")
+        return {self.chatbot: new_hist, **self._panels(sid), **self._controls(running=False, has_chat=bool(new_hist))}
+
+    async def on_edit_last(self, history: Optional[list], sid: Optional[str]) -> dict:
+        text = last_user_text(norm_history(history))
+        r = self._rewind(history, sid, verb="menyunting pesan")
+        if r is None:
+            return {}
+        new_hist, rec = r
+        if rec is not None and (w := wrote_data(rec)):
+            gr.Warning("Pesan dikembalikan ke kotak input, tetapi perubahan data yang sudah terjadi TIDAK dibatalkan: " + ", ".join(w) + ".")
+        out = {self.chatbot: new_hist, **self._panels(sid), **self._controls(running=False, has_chat=bool(new_hist))}
+        out[self.txt] = gr.update(value=text, interactive=True)          # setelah kendali, agar nilai teks tidak tertimpa
+        return out
+
+    async def on_retry(self, history: Optional[list], sid: Optional[str]) -> AsyncIterator[dict]:
+        history = norm_history(history)
+        s = self.svc.sessions.get(sid)
+        text = last_user_text(history)
+        if not text:
+            gr.Info("Belum ada pesan untuk diulang.")
+            return
+        n_user = sum(1 for m in history if m.get("role") == "user")
+        if s is not None and s.turns and n_user <= len(s.turns) and (w := wrote_data(s.turns[-1])):
+            gr.Warning("Giliran ini sudah mengubah data (" + ", ".join(w) + ") sehingga tidak diulang otomatis agar tidak menulis dua kali. "
+                       "Kirim perintah baru bila memang ingin melakukannya lagi.")
+            return
+        r = self._rewind(history, sid, verb="mengulang")
+        if r is None:
+            return
+        async for out in self.on_submit(text, r[0], sid):
+            yield out
+
+    async def on_like(self, sid: Optional[str], evt: gr.LikeData) -> None:
+        s = self.svc.sessions.get(sid)
+        idx = evt.index[0] if isinstance(evt.index, (list, tuple)) else evt.index
+        if s is None or not isinstance(idx, int) or not 0 <= idx // 2 < len(s.turns):
+            return
+        s.feedback[idx // 2] = evt.liked
+        gr.Info("Terima kasih atas masukan Anda." if evt.liked is not None else "Masukan dihapus.")
+
+    async def on_export(self, sid: Optional[str]) -> dict:
+        s = self.svc.sessions.get(sid)
+        if s is None or not s.turns:
+            gr.Info("Belum ada giliran untuk diekspor.")
+            return {self.export_file: gr.update(visible=False, value=None)}
+        cfg = self.cfg
+        doc = {"dibuat": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "sesi": s.id,
+               "konfigurasi": {"llm_model": cfg.llm_model, "embed_model": cfg.embed_model, "ambang_dense": cfg.threshold, "hibrida": cfg.hybrid,
+                               "persetujuan_manusia": cfg.require_approval, "temperature": cfg.temperature},
+               "giliran": [{**dataclasses.asdict(t), "nomor": i + 1, "umpan_balik": s.feedback.get(i)} for i, t in enumerate(s.turns)],
+               "catatan": "Berisi pertanyaan, jawaban, sumber, dan jejak alat sesi ini. Tidak memuat kunci API."}
+        path = Path(tempfile.mkdtemp(prefix="duktek-ekspor-")) / f"sesi-{s.id[:8]}-{time.strftime('%Y%m%d-%H%M%S')}.json"
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+        return {self.export_file: gr.update(visible=True, value=str(path))}
 
     # ------------------------------------------------------------------ tata letak
     def build(self) -> gr.Blocks:
@@ -235,7 +366,12 @@ class Dashboard:
                         self.send = gr.Button("Kirim", variant="primary", scale=1, min_width=90)
                         self.stop = gr.Button("Hentikan", variant="stop", scale=1, min_width=90, interactive=False)
                     with gr.Row():
+                        self.retry_btn = gr.Button("🔁 Ulangi jawaban", size="sm", interactive=False)
+                        self.undo_btn = gr.Button("↩️ Batalkan giliran", size="sm", interactive=False)
+                        self.edit_btn = gr.Button("✏️ Sunting pesan terakhir", size="sm", interactive=False)
                         self.new_btn = gr.Button("🗑️ Sesi baru", size="sm")
+                        self.export_btn = gr.Button("📥 Ekspor sesi", size="sm")
+                    self.export_file = gr.File(label="Berkas ekspor sesi (JSON)", visible=False, interactive=False)
                     gr.Examples(examples=EXAMPLES, inputs=self.txt, label="Contoh pertanyaan", examples_per_page=5)
                 with gr.Column(scale=2, min_width=340):
                     with gr.Tabs():
@@ -249,17 +385,27 @@ class Dashboard:
                             self.refresh = gr.Button("Segarkan status", size="sm")
             self.timer = gr.Timer(3.0)
 
-            submit_outputs = [self.sid, self.chatbot, self.txt, self.send, self.stop, self.approval_box, self.approval_info, self.args_box, self.reason_box,
+            ctrl = [self.txt, self.send, self.stop, self.retry_btn, self.undo_btn, self.edit_btn]
+            submit_outputs = [self.sid, self.chatbot, *ctrl, self.approval_box, self.approval_info, self.args_box, self.reason_box,
                               self.sources_html, self.trace_html, self.status_html]
             ev_submit = self.txt.submit(self.on_submit, [self.txt, self.chatbot, self.sid], submit_outputs, concurrency_limit=None,
                                         show_progress="hidden", api_name="kirim")
             ev_click = self.send.click(self.on_submit, [self.txt, self.chatbot, self.sid], submit_outputs, concurrency_limit=None,
                                        show_progress="hidden", api_name=False)
-            ctrl = [self.chatbot, self.txt, self.send, self.stop, self.approval_box, self.status_html]
-            self.stop.click(self.on_stop, [self.chatbot, self.sid], ctrl, cancels=[ev_submit, ev_click], show_progress="hidden", api_name=False)
-            self.new_btn.click(self.on_new_session, [self.sid], [self.sid, self.chatbot, self.sources_html, self.trace_html, self.txt, self.send, self.stop,
-                                                                 self.approval_box, self.status_html],
-                               cancels=[ev_submit, ev_click], show_progress="hidden", api_name="sesi_baru")
+            ev_retry = self.retry_btn.click(self.on_retry, [self.chatbot, self.sid], submit_outputs, concurrency_limit=None,
+                                            show_progress="hidden", api_name="ulangi")
+            running = [ev_submit, ev_click, ev_retry]
+            self.stop.click(self.on_stop, [self.chatbot, self.sid], [self.chatbot, *ctrl, self.approval_box, self.status_html], cancels=running,
+                            show_progress="hidden", api_name=False)
+            self.new_btn.click(self.on_new_session, [self.sid], [self.sid, self.chatbot, self.sources_html, self.trace_html, *ctrl, self.approval_box,
+                                                                 self.status_html, self.export_file],
+                               cancels=running, show_progress="hidden", api_name="sesi_baru")
+            rewind_outputs = [self.chatbot, self.txt, self.retry_btn, self.undo_btn, self.edit_btn, self.send, self.stop,
+                              self.sources_html, self.trace_html, self.status_html]
+            self.undo_btn.click(self.on_undo, [self.chatbot, self.sid], rewind_outputs, show_progress="hidden", api_name="batalkan")
+            self.edit_btn.click(self.on_edit_last, [self.chatbot, self.sid], rewind_outputs, show_progress="hidden", api_name="sunting")
+            self.chatbot.like(self.on_like, [self.sid], None, show_progress="hidden", api_name=False)
+            self.export_btn.click(self.on_export, [self.sid], [self.export_file], show_progress="hidden", api_name="ekspor")
             self.btn_approve.click(self.on_approve, [self.sid], [self.approval_box], concurrency_limit=None, show_progress="hidden", api_name="setujui")
             self.btn_edit.click(self.on_approve_edit, [self.sid, self.args_box], [self.approval_box], concurrency_limit=None, show_progress="hidden",
                                 api_name="setujui_sunting")

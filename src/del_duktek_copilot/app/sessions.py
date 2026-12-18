@@ -43,6 +43,7 @@ class ChatSession:
     source_numbers: dict[str, int] = field(default_factory=dict)   # chunk_id -> nomor rujukan [n], stabil sepanjang sesi
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     pending: Optional[PendingApproval] = None
+    feedback: dict[int, Optional[bool]] = field(default_factory=dict)   # indeks giliran -> True (suka) / False (tidak suka)
 
     def number_for(self, chunk_id: str) -> int:
         """Nomor rujukan sumber untuk tampilan. Diberikan saat pertama kali dibutuhkan dan tidak berubah lagi dalam sesi,
@@ -67,6 +68,7 @@ class ChatSession:
         if not self.turns:
             return None
         rec = self.turns.pop()
+        self.feedback.pop(len(self.turns), None)
         self.known_sources = {s["chunk_id"]: s for t in self.turns for s in t.sources}
         self.source_numbers = {k: v for k, v in self.source_numbers.items() if k in self.known_sources}
         return rec
