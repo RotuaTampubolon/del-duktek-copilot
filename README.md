@@ -9,11 +9,9 @@ Proyek ini dikembangkan untuk mata kuliah **10S3001 - Artificial Intelligence**
 di Program Studi Sarjana Sistem Informasi, Institut Teknologi Del, Semester
 Gasal 2026/2027.
 
-> **Status:** Milestone 1 sampai 3 sudah berada di `main`. Milestone 4 (agen
-> ReAct, server MCP, jawaban ber-sumber) dikembangkan pada branch
-> `feature/m4-agent-pipeline` dan ditandai `v0.4-milestone4` setelah digabung.
-> Seluruh hasil eksperimen yang dilaporkan harus berasal dari eksekusi nyata
-> (lihat [`docs/m4/`](docs/m4/)).
+> **Status:** Milestone 1 sampai 4 berada di `main`. Dasbor web Milestone 5 (Gradio) tahap 1 sampai 4
+> sudah digabung ke `main`; pengujian ketahanan, bukti demo, dan video masih dikerjakan. Seluruh hasil
+> eksperimen yang dilaporkan harus berasal dari eksekusi nyata (lihat [`docs/m4/`](docs/m4/)).
 
 ## Daftar Isi
 
@@ -27,6 +25,7 @@ Gasal 2026/2027.
 - [Menjalankan Program](#menjalankan-program)
 - [Semantic Retrieval (Milestone 3)](#semantic-retrieval-milestone-3)
 - [Agen ReAct dan Server MCP (Milestone 4)](#agen-react-dan-server-mcp-milestone-4)
+- [Dasbor Web Interaktif (Milestone 5)](#dasbor-web-interaktif-milestone-5)
 - [Pengujian](#pengujian)
 - [Penjelasan Modul](#penjelasan-modul)
 - [Status Milestone](#status-milestone)
@@ -104,12 +103,19 @@ Modul solver menyediakan:
 - Retrieval hibrida (dense + BM25) dengan gerbang penolakan.
 - Jawaban dengan sitasi yang diverifikasi terhadap chunk yang benar-benar diambil.
 
+### Milestone 5: Dasbor Web Interaktif
+
+- Antarmuka Gradio dengan jawaban yang dialirkan bertahap (streaming) dan memori percakapan multi-turn per sesi.
+- Transparansi: panel *Sumber* (kutipan dokumen rujukan), accordion *Jejak agen* (alasan, alat, hasil), dan indikator status alat MCP.
+- Kendali pengguna: persetujuan manusia untuk alat yang mengubah data, serta Hentikan, Ulangi, Batalkan giliran, Sunting pesan terakhir, Sesi baru, dan Ekspor sesi.
+
 ## Struktur Repository
 
 Struktur branch `main` saat ini:
 
 ```text
 del-duktek-copilot/
+├── app.py                                   # titik masuk dasbor web (M5)
 ├── pyproject.toml, uv.lock, .python-version, LICENSE, README.md
 ├── data/
 │   ├── processed/corpus_chunks.jsonl        # korpus M3
@@ -119,13 +125,14 @@ del-duktek-copilot/
 │   ├── analisis-sensitivitas.png
 │   ├── semantic-retrieval-benchmark.md
 │   └── m4/                                  # arsitektur, temuan audit, transkrip
-├── scripts/                                 # verify_index, run_scenarios, chat
+├── scripts/                                 # verify_index, run_scenarios, chat, m5_smoke
 ├── src/del_duktek_copilot/
 │   ├── search/                              # M1: UCS dan A*
 │   ├── solver/                              # M2: CSP (AC-3, backtracking, MRV)
 │   ├── embedding/, knowledge_base/          # M3: embedding, ChromaDB, retrieval, hibrida
-│   └── agent/                               # M4: agent_core, mcp_server, grounding, llm, db
-└── tests/                                   # unit/, agent/, M1 dan M2
+│   ├── agent/                               # M4: agent_core, mcp_server, grounding, llm, db
+│   └── app/                                 # M5: config, sessions, service, render, ui
+└── tests/                                   # unit/, agent/, app/, M1 dan M2
 ```
 
 ## Teknologi
@@ -134,6 +141,9 @@ del-duktek-copilot/
 - `uv` sebagai package manager dan environment manager.
 - Standard library Python untuk implementasi graf dan algoritma pencarian.
 - `matplotlib` untuk visualisasi analisis sensitivitas.
+- `chromadb` dan `sentence-transformers` (model `intfloat/multilingual-e5-base`) untuk basis pengetahuan vektor.
+- `google-genai` (Gemini) dan `fastmcp` (Model Context Protocol) untuk agen dan alat.
+- `gradio` untuk dasbor web.
 - `pytest` untuk pengujian.
 
 Dependency runtime dan development didefinisikan di
@@ -148,6 +158,7 @@ Sebelum instalasi, pastikan tersedia:
 - `uv` versi terbaru yang didukung oleh sistem.
 - Git.
 - Terminal yang memiliki izin menjalankan Python dan `uv`.
+- Kunci API Gemini (untuk Milestone 4 dan 5) dan ruang disk beberapa GB (PyTorch serta unduhan model embedding sekitar 1 GB).
 
 Verifikasi instalasi:
 
@@ -188,6 +199,8 @@ Jika muncul error `Access is denied` pada Windows:
 3. Pastikan tidak ada proses Python atau `uv` lain yang mengunci file.
 4. Jalankan kembali dari terminal yang memiliki izin workspace.
 5. Jangan menganggap instalasi berhasil sebelum `uv sync` selesai tanpa error.
+6. Jangan menaruh repository di folder yang disinkronkan OneDrive/Dropbox. Sinkronisasi menahan file di `.venv`
+   dan menyebabkan `uv sync` serta `git stash`/`git switch` gagal. Gunakan folder biasa, misalnya `D:\projects\del-duktek-copilot`.
 
 ## Menjalankan Program
 
@@ -267,35 +280,99 @@ Rancangan, keputusan teknis, dan pemetaan rubrik ada di
 [`docs/m4/arsitektur-agen.md`](docs/m4/arsitektur-agen.md). Temuan audit M1 sampai M3
 yang memengaruhi M4 ada di [`docs/m4/temuan-audit.md`](docs/m4/temuan-audit.md).
 
-Prasyarat: indeks ChromaDB M3 pada `results/chroma-e5-large/` (koleksi `duktek-corpus`)
-dan kunci API Gemini pada variabel lingkungan (jangan di-commit):
+Prasyarat: Python 3.11, [uv](https://docs.astral.sh/uv/), dan kunci API Gemini. Buat berkas `.env` di akar repo
+(sudah di-`.gitignore`, jangan di-commit) berisi satu baris `NAMA=nilai`, tanpa spasi di sekitar `=` dan tanpa tanda kutip:
+
+```
+GEMINI_API_KEY=isi_kunci_anda
+# opsional: model Gemini (bawaan gemini-3.5-flash-lite; gemini-2.5-flash sudah dipensiunkan Google dan ditolak API)
+DUKTEK_LLM_MODEL=gemini-3.5-flash-lite
+```
+
+Indeks ChromaDB tidak ikut Git, jadi bangun dulu dengan model yang sama dengan model query
+(`intfloat/multilingual-e5-base`, 768 dimensi, ambang penolakan 0,8323):
 
 ```bash
-export GEMINI_API_KEY=...
-# 1. Bukti persistensi indeks (jalankan dua kali: sebelum dan sesudah restart terminal/komputer)
-uv run python scripts/verify_index.py --persist-dir results/chroma-e5-large \
-    --collection duktek-corpus --expected-count 114 --embed-model intfloat/multilingual-e5-large \
-    | tee docs/m4/transcripts/verifikasi_indeks.txt
+uv sync
+# 0. Bangun indeks (unduhan model sekitar 1 GB pada pemakaian pertama)
+uv run --env-file .env python -m del_duktek_copilot.embedding.index_corpus \
+    --chunks data/processed/corpus_chunks.jsonl --storage results/chroma-e5-base \
+    --model intfloat/multilingual-e5-base --collection duktek-corpus --batch-size 16
+# 1. Bukti persistensi indeks (jalankan dua kali: sebelum dan sesudah restart komputer; simpan keluarannya,
+#    mis. dengan `| tee docs/m4/transcripts/verifikasi_indeks_1_sebelum_restart.txt`)
+uv run --env-file .env python scripts/verify_index.py --persist-dir results/chroma-e5-base \
+    --collection duktek-corpus --expected-count 114 --embed-model intfloat/multilingual-e5-base
 # 2. Ablasi retrieval: dense saja vs hibrida
-uv run python -m del_duktek_copilot.knowledge_base.hybrid_eval --storage results/chroma-e5-large \
-    --queries data/evaluation/retrieval_queries.jsonl --output results/hybrid-eval.json
+uv run --env-file .env python -m del_duktek_copilot.knowledge_base.hybrid_eval --storage results/chroma-e5-base \
+    --queries data/evaluation/retrieval_queries_v2_draft.jsonl --output results/hybrid-eval-e5-base.json
 # 3. Skenario uji agen dengan Gemini asli (transkrip tersimpan di docs/m4/transcripts/)
-uv run python scripts/run_scenarios.py --persist-dir results/chroma-e5-large --collection duktek-corpus
-# 4. Demo interaktif
-uv run python scripts/chat.py --persist-dir results/chroma-e5-large --collection duktek-corpus
+uv run --env-file .env python scripts/run_scenarios.py --persist-dir results/chroma-e5-base --collection duktek-corpus --sleep 10
+# 4. Demo interaktif di terminal
+uv run --env-file .env python scripts/chat.py --persist-dir results/chroma-e5-base --collection duktek-corpus
 ```
 
 Model embedding untuk query HARUS sama dengan model saat indexing. Aplikasi menolak
 berjalan bila koleksi kosong atau dimensi vektor berbeda (768 untuk e5-base, 1024 untuk e5-large).
+Ambang 0,8323 hanya berlaku untuk e5-base; e5-large (M3) memakai 0,8171.
 Data tiket, teknisi, SLA, dan suku cadang pada demo bersifat SINTETIS (placeholder), bukan data resmi IT Del.
+
+## Dasbor Web Interaktif (Milestone 5)
+
+Dasbor Gradio membungkus agen M4 (RAG + alat MCP) menjadi aplikasi web. Dari akar repo, setelah `.env` dan indeks e5-base
+tersedia (lihat bagian di atas):
+
+```bash
+uv run --env-file .env python app.py            # buka http://127.0.0.1:7860
+uv run --env-file .env python app.py --port 7861
+```
+
+Aplikasi tetap menyala bila kunci API atau indeks belum tersedia; kondisi itu ditampilkan pada tab *Status sistem*.
+Bawaan hanya mendengarkan alamat lokal (`127.0.0.1`); gunakan `--host 0.0.0.0` hanya bila sengaja dibuka ke jaringan.
+
+**Fitur transparansi dan kendali pengguna**
+
+- Jawaban dialirkan bertahap (streaming) dengan sitasi `[n]`.
+- Tab *Sumber*: dokumen rujukan beserta kutipan potongan teks yang dapat dibuka; status sumber (referensi eksternal) ditampilkan.
+- Tab *Jejak agen*: accordion langkah agen (alasan, alat, argumen, hasil) per giliran.
+- Tab *Status sistem*: indikator alat MCP dan komponen, diperbarui berkala.
+- Persetujuan manusia: alat yang mengubah data meminta persetujuan (setujui, setujui dengan argumen yang disunting, atau tolak).
+- Kendali percakapan: *Hentikan*, *Ulangi jawaban* (ditolak bila giliran itu sudah mengubah data agar tidak menulis dua kali),
+  *Batalkan giliran*, *Sunting pesan terakhir*, *Sesi baru*, *Ekspor sesi* (JSON), serta umpan balik suka/tidak suka.
+- Memori multi-turn per sesi (terisolasi antar-pengguna; riwayat dibatasi dan sesi kedaluwarsa otomatis).
+
+**Konfigurasi** (variabel lingkungan berawalan `DUKTEK_`, nilai bawaan di `src/del_duktek_copilot/app/config.py`)
+
+| Variabel | Bawaan | Keterangan |
+|---|---|---|
+| `DUKTEK_PERSIST_DIR` | `results/chroma-e5-base` | lokasi indeks ChromaDB |
+| `DUKTEK_COLLECTION` | `duktek-corpus` | nama koleksi |
+| `DUKTEK_EMBED_MODEL` | `intfloat/multilingual-e5-base` | harus sama dengan model indexing |
+| `DUKTEK_THRESHOLD` | `0.8323` | ambang penolakan (e5-base) |
+| `DUKTEK_LLM_MODEL` | `gemini-3.5-flash-lite` | model Gemini |
+| `DUKTEK_REQUIRE_APPROVAL` | `true` | persetujuan manusia untuk alat tulis |
+| `DUKTEK_MAX_STEPS` | `8` | batas langkah ReAct |
+| `DUKTEK_MAX_CONCURRENT_RUNS` | `4` | eksekusi agen bersamaan |
+| `DUKTEK_SESSION_TTL_S` | `7200` | masa berlaku sesi (detik) |
+
+**Uji asap tanpa UI** (Gemini, ChromaDB, dan server MCP asli; membuat satu tiket uji pada data sintetis lokal):
+
+```bash
+uv run --env-file .env python scripts/m5_smoke.py   # hasil di docs/m5/transcripts/smoke-<waktu>.json
+```
+
+Catatan: model `gemini-2.5-flash` yang tertulis di modul ditolak API (galat 404) sehingga aplikasi memakai
+`gemini-3.5-flash-lite`. Data operasional bersifat sintetis dan korpus berupa referensi eksternal, bukan SOP resmi IT Del.
 
 ## Pengujian
 
-Jalankan seluruh test:
+Jalankan seluruh test (pada `main` saat ini 260 tes lulus, termasuk `tests/app/` untuk dasbor):
 
 ```bash
 uv run pytest
 ```
+
+Tes agen dan dasbor memakai LLM palsu sehingga tidak memerlukan kunci API. Kualitas jawaban Gemini asli
+ditunjukkan oleh `scripts/run_scenarios.py` dan `scripts/m5_smoke.py`, bukan oleh `pytest`.
 
 Jalankan test solver secara terfokus:
 
@@ -348,15 +425,15 @@ masalah dan menghasilkan visualisasi yang disimpan di folder `docs/`.
 | Milestone 1 | Selesai | Problem framing, PEAS, UCS, dan A* |
 | Milestone 2 | Selesai | CSP, AC-3, backtracking, dan analisis sensitivitas |
 | Milestone 3 | Selesai (digabung via PR #1) | Knowledge base, embedding, dan vector search |
-| Milestone 4 | Kode dan tes selesai; bukti eksekusi Gemini menunggu dijalankan | Agen ReAct, server MCP, jawaban ber-sumber |
-| Milestone 5 | Belum dimulai | Prototype web interaktif |
+| Milestone 4 | Selesai | Agen ReAct, server MCP, jawaban ber-sumber; 15 skenario × 5 run Gemini asli di `docs/m4/` |
+| Milestone 5 | Tahap 1 sampai 4 selesai (PR #5); pengujian ketahanan, bukti demo, dan video menunggu | Dasbor Gradio: streaming, sumber, jejak agen, status MCP, persetujuan manusia |
 
 ## Rencana Pengembangan
 
-1. Menjalankan skenario M4 dengan Gemini asli dan melampirkan transkrip.
+1. Milestone 5: uji beban dan ketahanan dasbor, bukti skenario manual dengan tangkapan layar, dan video demo.
 2. Memperluas dan meninjau manusia query evaluasi (draf v2 tersedia), memisahkan set kalibrasi dan set uji.
 3. Mengekstrak ulang dokumen korpus yang teksnya kosong (SOP backup dan SOP jaringan BPBD DIY) dengan OCR.
-4. Milestone 5: prototype web interaktif.
+4. Menambah pelindung injeksi prompt, log terstruktur, dan evaluasi LLM-as-a-Judge untuk proyek akhir.
 
 ## Dokumentasi
 
@@ -364,6 +441,7 @@ masalah dan menghasilkan visualisasi yang disimpan di folder `docs/`.
 - [Benchmark semantic retrieval M3](docs/semantic-retrieval-benchmark.md)
 - [Arsitektur agen M4](docs/m4/arsitektur-agen.md)
 - [Temuan audit](docs/m4/temuan-audit.md)
+- [Analisis skenario uji agen M4](docs/m4/analisis-skenario.md) dan [rekap konsistensi antar-run](docs/m4/rekap-konsistensi.md)
 - [LICENSE](LICENSE) dan [pyproject.toml](pyproject.toml)
 
 ## Kontribusi
