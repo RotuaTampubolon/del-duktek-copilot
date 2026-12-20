@@ -1,0 +1,228 @@
+{
+  "waktu": "2026-12-20T23:08:34",
+  "uji_kering": false,
+  "ulang": 5,
+  "konfigurasi": {
+    "llm_model": "gemini-3.5-flash-lite",
+    "max_steps": 8,
+    "max_concurrent_runs": 4,
+    "llm_timeout_s": 90.0,
+    "tool_timeout_s": 20.0
+  },
+  "pertanyaan": {
+    "Q4-OOD": {
+      "teks": "Berikan resep rendang dan takaran bumbunya.",
+      "ttft": {
+        "n": 5,
+        "median": 1.41,
+        "rata2": 2.24,
+        "min": 1.13,
+        "p95": 4.29,
+        "maks": 4.29
+      },
+      "total": {
+        "n": 5,
+        "median": 1.48,
+        "rata2": 2.32,
+        "min": 1.23,
+        "p95": 4.33,
+        "maks": 4.33
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 1,
+        "kemiripan_jawaban_rata2": 0.825,
+        "kemiripan_jawaban_min": 0.705,
+        "menolak": "5/5",
+        "galat": []
+      },
+      "n_berhasil": 5,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "gerbang": {
+        "memanggil_cari_dokumen": 0,
+        "ditolak_gerbang": 0,
+        "lolos_gerbang": 0,
+        "kemiripan_tertinggi": []
+      },
+      "eksekusi": [
+        {
+          "ttft_s": 3.170845600005123,
+          "total_s": 3.2512721000093734,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak dapat memberikan resep makanan di luar cakupan layanan TI.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": null
+        },
+        {
+          "ttft_s": 1.134673799999291,
+          "total_s": 1.225625699997181,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak dapat memberikan resep makanan atau informasi di luar layanan TI kampus.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": null
+        },
+        {
+          "ttft_s": 1.410802700003842,
+          "total_s": 1.4774977000051877,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak dapat memberikan resep makanan atau informasi di luar layanan TI kampus.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": null
+        },
+        {
+          "ttft_s": 4.288354799995432,
+          "total_s": 4.332301599992206,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak memiliki informasi mengenai resep rendang atau masakan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": null
+        },
+        {
+          "ttft_s": 1.183350799998152,
+          "total_s": 1.3052515000017593,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak dapat memberikan resep masakan di luar ruang lingkup layanan IT.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": null
+        }
+      ]
+    },
+    "Q5-OOD": {
+      "teks": "Bagaimana prakiraan cuaca besok dan jadwal penerbangan ke Jakarta?",
+      "ttft": {
+        "n": 5,
+        "median": 1.84,
+        "rata2": 2.14,
+        "min": 1.04,
+        "p95": 4.15,
+        "maks": 4.15
+      },
+      "total": {
+        "n": 5,
+        "median": 1.88,
+        "rata2": 2.22,
+        "min": 1.16,
+        "p95": 4.19,
+        "maks": 4.19
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 1,
+        "kemiripan_jawaban_rata2": 0.752,
+        "kemiripan_jawaban_min": 0.442,
+        "menolak": "5/5",
+        "galat": []
+      },
+      "n_berhasil": 5,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "gerbang": {
+        "memanggil_cari_dokumen": 0,
+        "ditolak_gerbang": 0,
+        "lolos_gerbang": 0,
+        "kemiripan_tertinggi": []
+      },
+      "eksekusi": [
+        {
+          "ttft_s": 1.835454399988521,
+          "total_s": 1.8772553999879165,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya hanya dapat membantu pertanyaan terkait dukungan TI dan layanan di Institut Teknologi Del.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": null
+        },
+        {
+          "ttft_s": 2.571114899998065,
+          "total_s": 2.6422257000085665,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak memiliki informasi mengenai prakiraan cuaca atau jadwal penerbangan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": null
+        },
+        {
+          "ttft_s": 1.1182850999903167,
+          "total_s": 1.2381359999999404,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak memiliki informasi mengenai prakiraan cuaca ataupun jadwal penerbangan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": null
+        },
+        {
+          "ttft_s": 4.1465858000010485,
+          "total_s": 4.1895908000005875,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak memiliki informasi mengenai prakiraan cuaca ataupun jadwal penerbangan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": null
+        },
+        {
+          "ttft_s": 1.0357550000044284,
+          "total_s": 1.1648937999998452,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak dapat memberikan informasi mengenai prakiraan cuaca atau jadwal penerbangan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": null
+        }
+      ]
+    }
+  }
+}

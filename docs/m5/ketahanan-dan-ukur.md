@@ -1,6 +1,6 @@
 # Pengujian ketahanan dan pengukuran (Milestone 5)
 
-Tanggal: 2026-12-20 | Komit: [ISI: hash] | Pelaksana: [ISI: namamu] | Model: [ISI: nama model dari JSON]
+Tanggal: 2026-12-20 | Komit: ca74dbb | Pelaksana: Olivia Tambunan | Model: gemini-3.5-flash-lite
 Lingkungan: satu laptop, Gemini API Free Tier, jeda 20 detik antar-eksekusi, 5 eksekusi per pertanyaan, sesi baru tiap eksekusi.
 Berkas mentah: `docs/m5/ukur/ukur-20261220-161528.json` (latensi dan variasi), `ukur-20261220-163008.json` (beban serentak),
 `ukur-20261220-155547-kuota-terpotong.json` (run pertama, terpotong kuota).
@@ -35,8 +35,15 @@ hitung_batas_sla), seluruhnya grounding lolos dengan 2 sampai 4 sumber. Variasi 
 Variasi 15 skenario x 5 run pada M4 ada di `docs/m4/rekap-konsistensi.md`.
 
 ## 4. Pertanyaan di luar domain
-Q4 (resep rendang) dan Q5 (cuaca dan penerbangan) ditolak 5 dari 5 pada masing-masing (10 dari 10). Sampel kecil pada jalur
-penuh (retrieval hibrida dan LLM); tidak setara dengan benchmark retrieval-saja pada M3 (1 dari 2).
+Q4 (resep rendang) dan Q5 (cuaca dan penerbangan) ditolak 5 dari 5 pada masing-masing, pada dua pengukuran terpisah (pengukuran
+latensi dan pengukuran ulang `ukur-20261220-231157.json`): 20 dari 20 eksekusi. Pada seluruh eksekusi agen tidak memanggil
+`cari_dokumen` (urutan alat kosong, tanpa sumber) dan menolak langsung berdasarkan perannya sebagai asisten dukungan TI. Artinya
+untuk kedua pertanyaan ini gerbang kemiripan retrieval tidak pernah dilewati; penolakan bertumpu pada lapis LLM, sejalan dengan
+temuan M4 (S4 dan S5 pada `docs/m4/analisis-skenario.md`). Kemampuan gerbang menolak topik TI yang tidak tercakup korpus diuji
+pada skenario S15 (M4). Sampel kecil pada jalur penuh (retrieval hibrida dan LLM); tidak setara dengan benchmark retrieval-saja
+pada M3 (1 dari 2 menolak), karena pada M3 setiap query langsung diuji ke retrieval.
+Waktu pengukuran ulang: Q4 TTFT median 1,41 dtk (maks 4,29), Q5 1,84 dtk (maks 4,15); sedikit lebih lambat dari pengukuran
+pertama (Q4 1,68 dan Q5 1,05 median), selisih yang wajar untuk sampel kecil dan beban API yang berbeda.
 
 ## 5. Beban serentak
 4 sesi mengirim Q1 bersamaan (batas layanan 4 berjalan sekaligus): 4 dari 4 selesai, waktu dinding 3,5 detik, tanpa galat.

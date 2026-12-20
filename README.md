@@ -10,7 +10,7 @@ di Program Studi Sarjana Sistem Informasi, Institut Teknologi Del, Semester
 Gasal 2026/2027.
 
 > **Status:** Milestone 1 sampai 4 berada di `main`. Dasbor web Milestone 5 (Gradio) tahap 1 sampai 4
-> sudah digabung ke `main`; pengujian ketahanan, bukti demo, dan video masih dikerjakan. Seluruh hasil
+> sudah digabung ke `main`; pengujian ketahanan dan pengukuran selesai (docs/m5/ketahanan-dan-ukur.md); bukti demo dan video masih dikerjakan. Seluruh hasil
 > eksperimen yang dilaporkan harus berasal dari eksekusi nyata (lihat [`docs/m4/`](docs/m4/)).
 
 ## Daftar Isi
@@ -365,7 +365,7 @@ Catatan: model `gemini-2.5-flash` yang tertulis di modul ditolak API (galat 404)
 
 ## Pengujian
 
-Jalankan seluruh test (pada `main` saat ini 260 tes lulus, termasuk `tests/app/` untuk dasbor):
+Jalankan seluruh test (pada `main` saat ini 275 tes lulus, termasuk `tests/app/` untuk dasbor):
 
 ```bash
 uv run pytest
@@ -430,7 +430,7 @@ masalah dan menghasilkan visualisasi yang disimpan di folder `docs/`.
 
 ## Rencana Pengembangan
 
-1. Milestone 5: uji beban dan ketahanan dasbor, bukti skenario manual dengan tangkapan layar, dan video demo.
+1. Milestone 5: bukti skenario manual dengan tangkapan layar dan video demo (ketahanan dan pengukuran sudah selesai).
 2. Memperluas dan meninjau manusia query evaluasi (draf v2 tersedia), memisahkan set kalibrasi dan set uji.
 3. Mengekstrak ulang dokumen korpus yang teksnya kosong (SOP backup dan SOP jaringan BPBD DIY) dengan OCR.
 4. Menambah pelindung injeksi prompt, log terstruktur, dan evaluasi LLM-as-a-Judge untuk proyek akhir.

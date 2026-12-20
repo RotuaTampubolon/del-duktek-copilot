@@ -1,7 +1,7 @@
 """Pengukuran Milestone 5 (Olivia): latensi, waktu token pertama (TTFT), variasi antar-eksekusi, dan beban serentak.
 
 Jalankan dari akar repositori (butuh GEMINI_API_KEY dan indeks e5-base, lihat README):
-    uv run --env-file .env python scripts/ukur_m5.py --ulang 3
+    uv run --env-file .env python scripts/ukur_m5.py --ulang 3 --jeda 20        # --jeda 20 agar tidak melampaui kuota Free Tier
     uv run --env-file .env python scripts/ukur_m5.py --ulang 3 --serentak 8     # tambah uji beban serentak
     uv run python scripts/ukur_m5.py --uji-kering --ulang 2                        # uji mekanisme skrip tanpa API (angka TIDAK bermakna)
 
@@ -47,6 +47,18 @@ def ringkas(nilai: list[float]) -> dict:
             "min": round(min(nilai), 2), "p95": round(persentil(nilai, 0.95), 2), "maks": round(max(nilai), 2)}
 
 
+def gerbang_dari(final) -> dict | None:
+    """Keputusan gerbang relevansi dari panggilan cari_dokumen TERAKHIR (None bila agen tidak memanggilnya)."""
+    panggilan = [st for st in (final.steps if final else []) if (st.action or {}).get("name") == "cari_dokumen" and isinstance(st.observation, dict)]
+    if not panggilan:
+        return None
+    obs = panggilan[-1].observation
+    sim = obs.get("kemiripan_tertinggi")
+    if sim is None:  # gerbang lolos: ambil kemiripan tertinggi dari potongan yang dikembalikan
+        sim = max((h["kemiripan"] for v in obs.values() if isinstance(v, list) for h in v if isinstance(h, dict) and "kemiripan" in h), default=None)
+    return {"n_panggilan": len(panggilan), "ditemukan": obs.get("ditemukan"), "kemiripan_tertinggi": sim, "keputusan_gerbang": obs.get("keputusan_gerbang")}
+
+
 async def satu_eksekusi(svc: CopilotService, teks: str) -> dict:
     sid = svc.new_session()
     t0 = time.perf_counter()
@@ -65,7 +77,7 @@ async def satu_eksekusi(svc: CopilotService, teks: str) -> dict:
     return {"ttft_s": ttft, "total_s": time.perf_counter() - t0, "alat": alat, "galat": galat,
             "refused": final.refused if final else None, "grounding_ok": final.grounding_ok if final else None,
             "n_sumber": len(final.citations) if final else 0, "jawaban": final.answer if final else None,
-            "model": final.models_used if final else []}
+            "model": final.models_used if final else [], "gerbang": gerbang_dari(final)}
 
 
 def variasi(runs: list[dict]) -> dict:
@@ -77,11 +89,21 @@ def variasi(runs: list[dict]) -> dict:
             "kemiripan_jawaban_min": round(min(mirip), 3) if mirip else None,
             "menolak": f"{sum(ditolak)}/{len(ditolak)}", "galat": [r["galat"] for r in runs if r["galat"]]}
 
+
+def ringkas_gerbang(ok: list[dict]) -> dict:
+    g = [r["gerbang"] for r in ok if r.get("gerbang")]
+    return {"memanggil_cari_dokumen": len(g), "ditolak_gerbang": sum(1 for x in g if x["ditemukan"] is False),
+            "lolos_gerbang": sum(1 for x in g if x["ditemukan"] is not False),
+            "kemiripan_tertinggi": sorted({x["kemiripan_tertinggi"] for x in g if x["kemiripan_tertinggi"] is not None})}
+
+
 def agregat(runs: list[dict]) -> dict:
     """Statistik waktu dan variasi hanya dari eksekusi yang berhasil; eksekusi gagal (mis. kuota 429) dihitung terpisah."""
     ok = [r for r in runs if not r["galat"]]
     return {"ttft": ringkas([r["ttft_s"] for r in ok]), "total": ringkas([r["total_s"] for r in ok]), "variasi": variasi(ok),
-            "n_berhasil": len(ok), "n_gagal": len(runs) - len(ok), "jenis_galat": sorted({r["galat"] for r in runs if r["galat"]})}
+            "n_berhasil": len(ok), "n_gagal": len(runs) - len(ok), "jenis_galat": sorted({r["galat"] for r in runs if r["galat"]}),
+            "gerbang": ringkas_gerbang(ok)}
+
 
 def buat_layanan(kering: bool) -> CopilotService:
     if not kering:
@@ -112,7 +134,8 @@ async def main(args) -> int:
                    "pertanyaan": {}}
     print(f"{'ID':12} {'berhasil':>8} {'TTFT median':>12} {'TTFT maks':>9} {'total median':>13} {'total maks':>10}  {'alat berbeda':>12} {'kemiripan':>10} {'menolak':>8}")
     urut = 0
-    for pid, teks in PERTANYAAN:
+    pilihan = set(args.hanya.split(",")) if args.hanya else None
+    for pid, teks in [p for p in PERTANYAAN if not pilihan or p[0] in pilihan]:
         runs = []
         for _ in range(args.ulang):
             if args.jeda and urut > 0:
@@ -124,6 +147,7 @@ async def main(args) -> int:
         hasil["pertanyaan"][pid] = {"teks": teks, **ag, "eksekusi": runs}
         print(f"{pid:12} {str(ag['n_berhasil']) + '/' + str(args.ulang):>8} {t.get('median', '-'):>12} {t.get('maks', '-'):>9} {v.get('median', '-'):>13} {v.get('maks', '-'):>10}  "
               f"{var['urutan_alat_berbeda']:>12} {str(var['kemiripan_jawaban_rata2']):>10} {var['menolak']:>8}"
+              + (f"   gerbang menolak {ag['gerbang']['ditolak_gerbang']}/{ag['gerbang']['memanggil_cari_dokumen']}" if ag["gerbang"]["memanggil_cari_dokumen"] else "")
               + (f"   [gagal: {', '.join(ag['jenis_galat'])}]" if ag["n_gagal"] else ""))
     if args.serentak:
         print(f"\nBeban serentak: {args.serentak} sesi mengirim Q1 bersamaan (batas layanan {cfg.max_concurrent_runs} berjalan sekaligus)")
@@ -147,6 +171,7 @@ if __name__ == "__main__":
     ap.add_argument("--ulang", type=int, default=3, help="berapa kali tiap pertanyaan diulang (sesi baru tiap kali)")
     ap.add_argument("--serentak", type=int, default=0, help="jumlah sesi serentak untuk uji beban (0 = lewati)")
     ap.add_argument("--jeda", type=float, default=0.0, help="detik jeda antar-eksekusi (untuk kuota Free Tier 15 permintaan/menit, pakai 20)")
+    ap.add_argument("--hanya", default=None, help="ID pertanyaan dipisah koma, mis. Q4-OOD,Q5-OOD")
     ap.add_argument("--keluaran", default=None)
     ap.add_argument("--uji-kering", action="store_true", help="LLM palsu: hanya menguji mekanisme skrip; angka tidak bermakna")
     raise SystemExit(asyncio.run(main(ap.parse_args())))
