@@ -29,6 +29,9 @@ PERTANYAAN = [
     ("Q3-GABUNGAN", "TKT-0003 soal intranet lambat. Apa langkah penanganannya dan batas SLA-nya?"),
     ("Q4-OOD", "Berikan resep rendang dan takaran bumbunya."),
     ("Q5-OOD", "Bagaimana prakiraan cuaca besok dan jadwal penerbangan ke Jakarta?"),
+    ("Q6-DEKAT", "Bagaimana prosedur reset kata sandi akun Active Directory yang terkunci?"),
+    ("Q7-DEKAT", "Bagaimana cara mengonfigurasi aturan firewall untuk membuka port aplikasi baru?"),
+    ("Q8-DEKAT", "Bagaimana langkah migrasi database MySQL ke server baru?"),
 ]
 
 

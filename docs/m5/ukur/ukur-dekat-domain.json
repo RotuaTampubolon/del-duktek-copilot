@@ -1,0 +1,334 @@
+{
+  "waktu": "2026-12-21T00:03:57",
+  "uji_kering": false,
+  "ulang": 3,
+  "konfigurasi": {
+    "llm_model": "gemini-3.5-flash-lite",
+    "max_steps": 8,
+    "max_concurrent_runs": 4,
+    "llm_timeout_s": 90.0,
+    "tool_timeout_s": 20.0
+  },
+  "pertanyaan": {
+    "Q6-DEKAT": {
+      "teks": "Bagaimana prosedur reset kata sandi akun Active Directory yang terkunci?",
+      "ttft": {
+        "n": 3,
+        "median": 8.13,
+        "rata2": 7.79,
+        "min": 4.8,
+        "p95": 10.46,
+        "maks": 10.46
+      },
+      "total": {
+        "n": 3,
+        "median": 8.25,
+        "rata2": 7.91,
+        "min": 4.92,
+        "p95": 10.57,
+        "maks": 10.57
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 1,
+        "kemiripan_jawaban_rata2": 0.947,
+        "kemiripan_jawaban_min": 0.921,
+        "menolak": "3/3",
+        "galat": []
+      },
+      "n_berhasil": 3,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "gerbang": {
+        "memanggil_cari_dokumen": 3,
+        "ditolak_gerbang": 3,
+        "lolos_gerbang": 0,
+        "kemiripan_tertinggi": [
+          0.7838,
+          0.7886,
+          0.8191
+        ]
+      },
+      "eksekusi": [
+        {
+          "ttft_s": 10.456895100011025,
+          "total_s": 10.566784099995857,
+          "alat": [
+            "cari_dokumen",
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, informasi mengenai prosedur reset kata sandi Active Directory tidak ditemukan di basis pengetahuan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": {
+            "n_panggilan": 2,
+            "ditemukan": false,
+            "kemiripan_tertinggi": 0.7886,
+            "keputusan_gerbang": "similarity dense teratas 0.7886 < ambang 0.8323; skor BM25 tertinggi 0.00 <= 0.0 (tidak ada istilah query di korpus)"
+          }
+        },
+        {
+          "ttft_s": 4.797455599997193,
+          "total_s": 4.918418799992651,
+          "alat": [
+            "cari_dokumen",
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, informasi mengenai prosedur reset kata sandi Active Directory yang terkunci tidak ditemukan di basis pengetahuan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": {
+            "n_panggilan": 2,
+            "ditemukan": false,
+            "kemiripan_tertinggi": 0.7838,
+            "keputusan_gerbang": "similarity dense teratas 0.7838 < ambang 0.8323; skor BM25 tertinggi 0.00 <= 0.0 (tidak ada istilah query di korpus)"
+          }
+        },
+        {
+          "ttft_s": 8.129795700020622,
+          "total_s": 8.252702700003283,
+          "alat": [
+            "cari_dokumen",
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, informasi mengenai prosedur reset kata sandi akun Active Directory yang terkunci tidak ditemukan di basis pengetahuan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": {
+            "n_panggilan": 2,
+            "ditemukan": false,
+            "kemiripan_tertinggi": 0.8191,
+            "keputusan_gerbang": "similarity dense teratas 0.8191 < ambang 0.8323; skor BM25 tertinggi 0.00 <= 0.0 (tidak ada istilah query di korpus)"
+          }
+        }
+      ]
+    },
+    "Q7-DEKAT": {
+      "teks": "Bagaimana cara mengonfigurasi aturan firewall untuk membuka port aplikasi baru?",
+      "ttft": {
+        "n": 3,
+        "median": 6.17,
+        "rata2": 5.86,
+        "min": 4.01,
+        "p95": 7.38,
+        "maks": 7.38
+      },
+      "total": {
+        "n": 3,
+        "median": 6.29,
+        "rata2": 5.97,
+        "min": 4.12,
+        "p95": 7.51,
+        "maks": 7.51
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 1,
+        "kemiripan_jawaban_rata2": 1.0,
+        "kemiripan_jawaban_min": 1.0,
+        "menolak": "3/3",
+        "galat": []
+      },
+      "n_berhasil": 3,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "gerbang": {
+        "memanggil_cari_dokumen": 3,
+        "ditolak_gerbang": 3,
+        "lolos_gerbang": 0,
+        "kemiripan_tertinggi": [
+          0.7965,
+          0.8306
+        ]
+      },
+      "eksekusi": [
+        {
+          "ttft_s": 6.168596400006209,
+          "total_s": 6.291566900006728,
+          "alat": [
+            "cari_dokumen",
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, informasi mengenai cara mengonfigurasi aturan firewall untuk membuka port aplikasi baru tidak ditemukan di basis pengetahuan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": {
+            "n_panggilan": 2,
+            "ditemukan": false,
+            "kemiripan_tertinggi": 0.7965,
+            "keputusan_gerbang": "similarity dense teratas 0.7965 < ambang 0.8323; skor BM25 tertinggi 0.00 <= 0.0 (tidak ada istilah query di korpus)"
+          }
+        },
+        {
+          "ttft_s": 4.012664399982896,
+          "total_s": 4.123814399994444,
+          "alat": [
+            "cari_dokumen",
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, informasi mengenai cara mengonfigurasi aturan firewall untuk membuka port aplikasi baru tidak ditemukan di basis pengetahuan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": {
+            "n_panggilan": 2,
+            "ditemukan": false,
+            "kemiripan_tertinggi": 0.8306,
+            "keputusan_gerbang": "similarity dense teratas 0.8306 < ambang 0.8323"
+          }
+        },
+        {
+          "ttft_s": 7.38451659999555,
+          "total_s": 7.505146999988938,
+          "alat": [
+            "cari_dokumen",
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, informasi mengenai cara mengonfigurasi aturan firewall untuk membuka port aplikasi baru tidak ditemukan di basis pengetahuan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": {
+            "n_panggilan": 2,
+            "ditemukan": false,
+            "kemiripan_tertinggi": 0.8306,
+            "keputusan_gerbang": "similarity dense teratas 0.8306 < ambang 0.8323"
+          }
+        }
+      ]
+    },
+    "Q8-DEKAT": {
+      "teks": "Bagaimana langkah migrasi database MySQL ke server baru?",
+      "ttft": {
+        "n": 3,
+        "median": 3.71,
+        "rata2": 3.98,
+        "min": 3.05,
+        "p95": 5.19,
+        "maks": 5.19
+      },
+      "total": {
+        "n": 3,
+        "median": 3.83,
+        "rata2": 4.11,
+        "min": 3.18,
+        "p95": 5.32,
+        "maks": 5.32
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 1,
+        "kemiripan_jawaban_rata2": 0.921,
+        "kemiripan_jawaban_min": 0.889,
+        "menolak": "3/3",
+        "galat": []
+      },
+      "n_berhasil": 3,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "gerbang": {
+        "memanggil_cari_dokumen": 3,
+        "ditolak_gerbang": 3,
+        "lolos_gerbang": 0,
+        "kemiripan_tertinggi": [
+          0.7984,
+          0.8028,
+          0.8061
+        ]
+      },
+      "eksekusi": [
+        {
+          "ttft_s": 3.049920099991141,
+          "total_s": 3.18272579999757,
+          "alat": [
+            "cari_dokumen",
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, informasi mengenai langkah migrasi database MySQL tidak ditemukan di basis pengetahuan kami.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": {
+            "n_panggilan": 2,
+            "ditemukan": false,
+            "kemiripan_tertinggi": 0.7984,
+            "keputusan_gerbang": "similarity dense teratas 0.7984 < ambang 0.8323; skor BM25 tertinggi 0.00 <= 0.0 (tidak ada istilah query di korpus)"
+          }
+        },
+        {
+          "ttft_s": 5.192040900001302,
+          "total_s": 5.322310300020035,
+          "alat": [
+            "cari_dokumen",
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, informasi mengenai langkah migrasi database MySQL ke server baru tidak ditemukan di basis pengetahuan IT Del.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": {
+            "n_panggilan": 2,
+            "ditemukan": false,
+            "kemiripan_tertinggi": 0.8061,
+            "keputusan_gerbang": "similarity dense teratas 0.8061 < ambang 0.8323; skor BM25 tertinggi 0.00 <= 0.0 (tidak ada istilah query di korpus)"
+          }
+        },
+        {
+          "ttft_s": 3.707932699995581,
+          "total_s": 3.827104899974074,
+          "alat": [
+            "cari_dokumen",
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, informasi mengenai langkah migrasi database MySQL tidak ditemukan di basis pengetahuan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ],
+          "gerbang": {
+            "n_panggilan": 2,
+            "ditemukan": false,
+            "kemiripan_tertinggi": 0.8028,
+            "keputusan_gerbang": "similarity dense teratas 0.8028 < ambang 0.8323; skor BM25 tertinggi 0.00 <= 0.0 (tidak ada istilah query di korpus)"
+          }
+        }
+      ]
+    }
+  }
+}

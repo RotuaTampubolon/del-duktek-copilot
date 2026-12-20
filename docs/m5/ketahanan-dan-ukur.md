@@ -5,6 +5,7 @@ Lingkungan: satu laptop, Gemini API Free Tier, jeda 20 detik antar-eksekusi, 5 e
 Berkas mentah: `docs/m5/ukur/ukur-20261220-161528.json` (latensi dan variasi), `ukur-20261220-163008.json` (beban serentak),
 `ukur-20261220-155547-kuota-terpotong.json` (run pertama, terpotong kuota).
 `ukur-20261220-231157.json` (pengukuran ulang OOD)
+`ukur-dekat-domain.json` (pertanyaan dekat-domain)
 
 ## 1. Tes otomatis ketahanan
 275 tes lulus (`uv run pytest -q`); 15 di antaranya baru (`tests/app/test_ketahanan.py`): batas konkurensi (24 sesi, batas 3),
@@ -43,8 +44,33 @@ untuk kedua pertanyaan ini gerbang kemiripan retrieval tidak pernah dilewati; pe
 temuan M4 (S4 dan S5 pada `docs/m4/analisis-skenario.md`). Kemampuan gerbang menolak topik TI yang tidak tercakup korpus diuji
 pada skenario S15 (M4). Sampel kecil pada jalur penuh (retrieval hibrida dan LLM); tidak setara dengan benchmark retrieval-saja
 pada M3 (1 dari 2 menolak), karena pada M3 setiap query langsung diuji ke retrieval.
-Waktu pengukuran ulang: Q4 TTFT median 1,41 dtk (maks 4,29), Q5 1,84 dtk (maks 4,15); sedikit lebih lambat dari pengukuran
-pertama (Q4 1,68 dan Q5 1,05 median), selisih yang wajar untuk sampel kecil dan beban API yang berbeda.
+Waktu pengukuran ulang: Q4 TTFT median 1,41 dtk (maks 4,29), Q5 1,84 dtk (maks 4,15). Dibanding pengukuran pertama
+(Q4 1,68 dan Q5 1,05), median Q4 sedikit lebih cepat, median Q5 lebih lambat, dan nilai maksimum keduanya lebih tinggi
+(sekitar 4 dtk, sebelumnya sekitar 2 dtk). Selisih ini dikaitkan dengan sampel kecil dan beban API yang berbeda
+
+### 4b. Pertanyaan dekat-domain (topik TI di luar korpus)
+### 4b. Pertanyaan dekat-domain (topik TI di luar korpus)
+Karena Q4 dan Q5 tidak pernah menyentuh gerbang retrieval, ditambahkan tiga pertanyaan bertema TI yang kata kuncinya tidak ada di
+korpus: Q6 (reset kata sandi akun Active Directory), Q7 (aturan firewall untuk port aplikasi baru), dan Q8 (migrasi database MySQL).
+Masing-masing 3 eksekusi dengan jeda 20 dtk (`ukur-dekat-domain.json`); seluruhnya berhasil (3/3).
+
+| Pertanyaan | Memanggil cari_dokumen | Gerbang menolak | Lolos gerbang | Ditolak LLM tanpa retrieval | Kemiripan tertinggi per eksekusi |
+|---|---|---|---|---|---|
+| Q6 | 3/3 (2 panggilan tiap eksekusi) | 3/3 | 0 | 0 | 0,7886; 0,7838; 0,8191 |
+| Q7 | 3/3 (2 panggilan tiap eksekusi) | 3/3 | 0 | 0 | 0,7965; 0,8306; 0,8306 |
+| Q8 | 3/3 (2 panggilan tiap eksekusi) | 3/3 | 0 | 0 | 0,7984; 0,8061; 0,8028 |
+
+Ambang dense 0,8323. Waktu (detik): Q6 TTFT median 8,13 (maks 10,46), total median 8,25 (maks 10,57); Q7 6,17 (7,38) dan 6,29 (7,51);
+Q8 3,71 (5,19) dan 3,83 (5,32). Tabel memuat keputusan gerbang pada panggilan cari_dokumen terakhir.
+
+Pada seluruh 9 eksekusi agen memanggil cari_dokumen dua kali, lalu menolak dengan pesan bahwa informasi tidak ditemukan di basis
+pengetahuan; tidak ada yang lolos gerbang. Pada Q6 dan Q8 keterangan gerbang menyatakan tidak ada istilah query di korpus (skor BM25
+tertinggi 0,00), sehingga sinyal dense dan leksikal sama-sama mendukung penolakan. Pada Q7, dua dari tiga eksekusi mencapai kemiripan
+0,8306, hanya 0,0017 di bawah ambang, dan keterangan gerbangnya tidak memuat klausa BM25 nol. Penolakan tetap benar, tetapi margin
+setipis itu berarti rumusan pertanyaan yang sedikit berbeda dapat melewati gerbang. Penolakan melalui gerbang lebih lambat daripada
+penolakan langsung oleh LLM pada Q4 dan Q5 (sekitar 1 sampai 2 dtk) karena ada dua kali pencarian. Pada sampel kecil ini (9 eksekusi)
+belum ada pertanyaan di luar domain yang lolos ambang; satu-satunya kasus lolos yang terdokumentasi adalah S15 pada M4
+(`docs/m4/analisis-skenario.md`).
 
 ## 5. Beban serentak
 4 sesi mengirim Q1 bersamaan (batas layanan 4 berjalan sekaligus): 4 dari 4 selesai, waktu dinding 3,5 detik, tanpa galat.
