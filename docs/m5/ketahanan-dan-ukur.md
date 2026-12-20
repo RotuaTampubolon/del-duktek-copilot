@@ -49,7 +49,6 @@ Waktu pengukuran ulang: Q4 TTFT median 1,41 dtk (maks 4,29), Q5 1,84 dtk (maks 4
 (sekitar 4 dtk, sebelumnya sekitar 2 dtk). Selisih ini dikaitkan dengan sampel kecil dan beban API yang berbeda
 
 ### 4b. Pertanyaan dekat-domain (topik TI di luar korpus)
-### 4b. Pertanyaan dekat-domain (topik TI di luar korpus)
 Karena Q4 dan Q5 tidak pernah menyentuh gerbang retrieval, ditambahkan tiga pertanyaan bertema TI yang kata kuncinya tidak ada di
 korpus: Q6 (reset kata sandi akun Active Directory), Q7 (aturan firewall untuk port aplikasi baru), dan Q8 (migrasi database MySQL).
 Masing-masing 3 eksekusi dengan jeda 20 dtk (`ukur-dekat-domain.json`); seluruhnya berhasil (3/3).
