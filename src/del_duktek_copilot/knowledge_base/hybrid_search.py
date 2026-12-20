@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional, Protocol
 
-DEFAULT_MIN_SIMILARITY = 0.8171  # kalibrasi M3 untuk intfloat/multilingual-e5-large (BUKAN e5-base)
+DEFAULT_MIN_SIMILARITY = 0.8323  # kalibrasi M4 untuk intfloat/multilingual-e5-base (e5-large memakai 0.8171, lihat M3)
 DEFAULT_MIN_LEXICAL = 0.0
 RRF_K = 60
 

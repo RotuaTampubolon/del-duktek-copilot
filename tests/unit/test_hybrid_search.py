@@ -79,8 +79,8 @@ def test_gate_rejects_when_dense_is_below_threshold(lex):
 def test_gate_rejects_ood_query_with_high_dense_but_zero_lexical_overlap(lex):
     """Meniru 'resep rendang' M3: similarity 0,8234 lolos ambang dense, tetapi tidak berbagi istilah dengan korpus."""
     dense = FakeDense([("bak-p002-c0001", 0.8234)])
-    assert DenseOnlyRetriever(dense).search("resep rendang bumbu masakan").accepted is True       # kelemahan M3
-    out = HybridRetriever(dense, lex).search("resep rendang bumbu masakan")
+    assert DenseOnlyRetriever(dense, min_similarity=0.8171).search("resep rendang bumbu masakan").accepted is True       # kelemahan M3
+    out = HybridRetriever(dense, lex, min_similarity=0.8171).search("resep rendang bumbu masakan")
     assert not out.accepted and out.lexical_max == 0.0 and "BM25" in out.reason
 
 

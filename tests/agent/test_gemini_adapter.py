@@ -4,7 +4,7 @@ import asyncio
 import pytest
 from google.genai import types
 
-from del_duktek_copilot.agent.llm import GeminiLLM, Message, ToolCall, ToolSpec
+from del_duktek_copilot.agent.llm import DEFAULT_MODEL, GeminiLLM, Message, ToolCall, ToolSpec
 
 run = asyncio.run
 SPEC = ToolSpec("cek_status_tiket", "Cek tiket", {"type": "object", "properties": {"ticket_id": {"type": "string", "pattern": "^TKT-\\d{4}$"}}, "required": ["ticket_id"], "additionalProperties": False})
@@ -95,7 +95,7 @@ def test_config_disables_auto_function_calling_and_enables_thoughts():
     llm = GeminiLLM(client=fc, backoff_s=0)
     run(llm.generate([Message("user", text="hi")], [SPEC], "sistem"))
     cfg = fc.last_config
-    assert fc.last_model == "gemini-2.5-flash"
+    assert fc.last_model == DEFAULT_MODEL
     assert cfg.automatic_function_calling.disable is True and cfg.thinking_config.include_thoughts is True
     assert cfg.system_instruction == "sistem" and cfg.tool_config is None
     decl = cfg.tools[0].function_declarations[0]

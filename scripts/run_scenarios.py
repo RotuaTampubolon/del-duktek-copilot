@@ -2,8 +2,8 @@
 
 Contoh (dari akar repositori):
   export GEMINI_API_KEY=...            # jangan di-commit
-  uv run python scripts/run_scenarios.py --persist-dir results/chroma-e5-large --collection duktek-corpus \
-         --embed-model intfloat/multilingual-e5-large
+  uv run python scripts/run_scenarios.py --persist-dir results/chroma-e5-base --collection duktek-corpus \
+         --embed-model intfloat/multilingual-e5-base
 
 Keluaran di docs/m4/transcripts/: <id>.json, transkrip.md (untuk laporan), ringkasan.csv (hasil cek harapan otomatis).
 Semua hasil berasal dari eksekusi nyata; skrip tidak memuat jawaban bawaan.
@@ -25,8 +25,7 @@ from fastmcp.client.transports import StdioTransport
 
 from del_duktek_copilot.agent.agent_core import ReActAgent, format_trace
 from del_duktek_copilot.agent.factory import build_retriever
-from del_duktek_copilot.agent.llm import GeminiLLM
-
+from del_duktek_copilot.agent.llm import DEFAULT_MODEL, GeminiLLM
 
 def check(h: dict, res) -> list[str]:
     called = [s.action["name"] for s in res.steps if s.kind == "tool" and not s.cached]
@@ -101,11 +100,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--persist-dir", required=True)
     p.add_argument("--collection", required=True)
-    p.add_argument("--embed-model", default=os.environ.get("DUKTEK_EMBED_MODEL", "intfloat/multilingual-e5-large"))
-    p.add_argument("--threshold", type=float, default=0.8171)
+    p.add_argument("--embed-model", default=os.environ.get("DUKTEK_EMBED_MODEL", "intfloat/multilingual-e5-base"))
+    p.add_argument("--threshold", type=float, default=0.8323)
     p.add_argument("--chunks", default="data/processed/corpus_chunks.jsonl")
     p.add_argument("--dense-only", action="store_true", help="ablasi: matikan BM25 dan gerbang leksikal")
-    p.add_argument("--model", default="gemini-2.5-flash")
+    p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--temperature", type=float, default=0.2)
     p.add_argument("--max-steps", type=int, default=8)
     p.add_argument("--only", default="", help="jalankan sebagian saja, mis. S1,S7 (DB tetap dibuat ulang bersih)")

@@ -2,7 +2,7 @@
 
 Skrip membuka indeks di PROSES PYTHON BARU, memeriksa jumlah chunk, keunikan dan format ID, kelengkapan metadata,
 lalu menjalankan query contoh. Simpan keluarannya sebagai bukti:
-  uv run python scripts/verify_index.py --persist-dir results/chroma-e5-large --collection duktek-corpus --expected-count 114 | tee docs/m4/transcripts/verifikasi_indeks.txt
+    uv run python scripts/verify_index.py --persist-dir results/chroma-e5-base --collection duktek-corpus --expected-count 114 --embed-model intfloat/multilingual-e5-base | tee docs/m4/transcripts/verifikasi_indeks_1_sebelum_restart.txt
 Jalankan dua kali (sebelum dan sesudah restart terminal/komputer) untuk menunjukkan persistensi.
 """
 import argparse
@@ -14,7 +14,7 @@ import chromadb  # noqa: E402
 
 REQUIRED_META = ["document_id", "document_title", "page_number", "chunk_id"]
 ID_RE = re.compile(r".+-p\d{3}-c\d{4}$")
-
+    
 
 def main(a):
     client = chromadb.PersistentClient(path=a.persist_dir)

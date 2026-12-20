@@ -67,7 +67,7 @@ def build_retriever(
     storage_path: Path,
     *,
     chunks_path: Path,
-    model_name: str = "intfloat/multilingual-e5-large",
+    model_name: str = "intfloat/multilingual-e5-base",
     collection_name: str = "duktek-corpus",
     device: str | None = None,
     min_similarity: float = DEFAULT_MIN_SIMILARITY,

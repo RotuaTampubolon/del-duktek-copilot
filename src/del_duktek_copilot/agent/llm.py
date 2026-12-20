@@ -1,14 +1,14 @@
-"""Lapisan LLM: antarmuka netral + adapter Google Gemini (SDK resmi google-genai, gemini-2.5-flash)."""
+"""Lapisan LLM: antarmuka netral + adapter Google Gemini (SDK resmi google-genai, model bawaan gemini-3.5-flash-lite)."""
 from __future__ import annotations
-
 import asyncio
 import os
 from dataclasses import dataclass, field
 from typing import Any, AsyncIterator, Optional, Protocol
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+# gemini-2.5-flash dipensiunkan Google (API 404: "no longer available to new users"); penggantinya gemini-3.5-flash-lite.
+# Ganti lewat variabel lingkungan DUKTEK_LLM_MODEL (sama dengan dasbor M5) tanpa mengubah kode.
+DEFAULT_MODEL = os.environ.get("DUKTEK_LLM_MODEL", "gemini-3.5-flash-lite")
 RETRYABLE_CODES = {429, 500, 503, 504}
-
 
 @dataclass
 class ToolSpec:
@@ -56,7 +56,7 @@ class LLM(Protocol):
 
 class GeminiLLM:
     def __init__(self, model: str = DEFAULT_MODEL, api_key: Optional[str] = None, client: Any = None,
-                 max_retries: int = 3, backoff_s: float = 2.0, temperature: float = 0.2, include_thoughts: bool = True):
+                 max_retries: int = 3, backoff_s: float = 2.0, temperature: float = 0.2, include_thoughts: bool = True, seed: Optional[int] = None):
         if client is None:
             from google import genai
             key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -65,7 +65,7 @@ class GeminiLLM:
             client = genai.Client(api_key=key)
         self.client, self.model = client, model
         self.max_retries, self.backoff_s = max_retries, backoff_s
-        self.temperature, self.include_thoughts = temperature, include_thoughts
+        self.temperature, self.include_thoughts, self.seed = temperature, include_thoughts, seed
 
     # ---- konversi ----
     @staticmethod
@@ -150,6 +150,10 @@ class GeminiLLM:
             thinking_config=types.ThinkingConfig(include_thoughts=self.include_thoughts),
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),  # loop dikendalikan agen
         )
+
+        if self.seed is not None:
+            kwargs["seed"] = self.seed
+
         if tools:
             kwargs["tools"] = [types.Tool(function_declarations=[
                 types.FunctionDeclaration(name=t.name, description=t.description, parameters_json_schema=t.schema) for t in tools

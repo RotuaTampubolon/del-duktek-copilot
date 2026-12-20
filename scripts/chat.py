@@ -1,4 +1,4 @@
-"""Agen interaktif sederhana (untuk demo): uv run python scripts/chat.py --persist-dir results/chroma-e5-large --collection duktek-corpus"""
+"""Agen interaktif sederhana (untuk demo): uv run python scripts/chat.py --persist-dir results/chroma-e5-base --collection duktek-corpus"""
 import argparse
 import asyncio
 import os
@@ -28,7 +28,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--persist-dir", required=True)
     p.add_argument("--collection", required=True)
-    p.add_argument("--embed-model", default="intfloat/multilingual-e5-large")
-    p.add_argument("--threshold", type=float, default=0.8171)
+    p.add_argument("--embed-model", default="intfloat/multilingual-e5-base")
+    p.add_argument("--threshold", type=float, default=0.8323)
     p.add_argument("--chunks", default="data/processed/corpus_chunks.jsonl")
     asyncio.run(main(p.parse_args()))
