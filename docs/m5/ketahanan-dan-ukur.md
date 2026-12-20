@@ -1,0 +1,53 @@
+# Pengujian ketahanan dan pengukuran (Milestone 5)
+
+Tanggal: 2026-12-20 | Komit: [ISI: hash] | Pelaksana: [ISI: namamu] | Model: [ISI: nama model dari JSON]
+Lingkungan: satu laptop, Gemini API Free Tier, jeda 20 detik antar-eksekusi, 5 eksekusi per pertanyaan, sesi baru tiap eksekusi.
+Berkas mentah: `docs/m5/ukur/ukur-20261220-161528.json` (latensi dan variasi), `ukur-20261220-163008.json` (beban serentak),
+`ukur-20261220-155547-kuota-terpotong.json` (run pertama, terpotong kuota).
+
+## 1. Tes otomatis ketahanan
+275 tes lulus (`uv run pytest -q`); 15 di antaranya baru (`tests/app/test_ketahanan.py`): batas konkurensi (24 sesi, batas 3),
+MCP gagal sejak awal, sambung ulang MCP gagal lalu pulih, alat lambat, dan 11 masukan bermusuhan. Memakai LLM skrip dan server MCP
+asli; tidak membuktikan kualitas Gemini atau kecepatan jaringan.
+
+## 2. Latensi dan waktu token pertama (Gemini asli, 5 eksekusi)
+| Pertanyaan | Berhasil | TTFT median | TTFT maks | Total median | Total maks |
+|---|---|---|---|---|---|
+| Q1-RAG | 5/5 | 2,74 | 3,13 | 3,83 | 4,19 |
+| Q2-ALAT | 5/5 | 2,85 | 3,20 | 3,17 | 3,53 |
+| Q3-GABUNGAN | 5/5 | 5,99 | 7,07 | 6,87 | 7,93 |
+| Q4-OOD | 5/5 | 1,68 | 2,16 | 1,81 | 2,29 |
+| Q5-OOD | 5/5 | 1,05 | 2,37 | 1,18 | 2,52 |
+Satuan detik. Dengan n=5, "maks" adalah nilai terbesar, bukan persentil.
+
+## 3. Variasi antar-eksekusi
+| Pertanyaan | Urutan alat berbeda | Kemiripan teks rata-rata |
+|---|---|---|
+| Q1 | 1 | 0,545 |
+| Q2 | 1 | 0,529 |
+| Q3 | 3 | 0,322 |
+| Q4 | 1 | 0,757 |
+| Q5 | 1 | 0,606 |
+Kemiripan diukur dengan rasio karakter, bukan kesamaan makna. Q2: kelima jawaban memuat fakta yang sama (status diproses,
+teknisi Fajar, unit jaringan; diperiksa pada 300 karakter pertama), perbedaan hanya pada banyaknya rincian yang ditampilkan.
+Q3: tiga urutan alat berbeda, tetapi kelima eksekusi memanggil ketiga alat yang dibutuhkan (cek_status_tiket, cari_dokumen,
+hitung_batas_sla), seluruhnya grounding lolos dengan 2 sampai 4 sumber. Variasi ada pada urutan, bukan kelengkapan.
+Variasi 15 skenario x 5 run pada M4 ada di `docs/m4/rekap-konsistensi.md`.
+
+## 4. Pertanyaan di luar domain
+Q4 (resep rendang) dan Q5 (cuaca dan penerbangan) ditolak 5 dari 5 pada masing-masing (10 dari 10). Sampel kecil pada jalur
+penuh (retrieval hibrida dan LLM); tidak setara dengan benchmark retrieval-saja pada M3 (1 dari 2).
+
+## 5. Beban serentak
+4 sesi mengirim Q1 bersamaan (batas layanan 4 berjalan sekaligus): 4 dari 4 selesai, waktu dinding 3,5 detik, tanpa galat.
+Jumlah sesi sama dengan batas layanan sehingga antrean tidak teruji pada API asli; perilaku antrean dibuktikan oleh tes dengan
+LLM skrip (24 sesi, batas 3). Sesi lebih banyak tidak dicoba karena batas Free Tier.
+
+## 6. Temuan: batas kuota API
+Pada pengukuran pertama, 2 dari 3 eksekusi Q3 gagal dengan 429 (Free Tier, batas 15 permintaan/menit per model). Layanan
+menerjemahkannya menjadi galat `llm_quota` dengan pesan ramah, sesi tetap sehat, dan skrip berlanjut tanpa crash. Pengukuran
+diulang dengan jeda 20 detik; hanya hasil ulang itu dipakai untuk latensi. Implikasi: kapasitas serentak nyata dibatasi kuota API,
+bukan oleh dasbor.
+
+## Keterbatasan
+Satu mesin, satu waktu, sampel kecil (5 eksekusi), data sintetis; angka bergantung jaringan dan beban API saat itu.

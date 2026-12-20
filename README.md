@@ -426,7 +426,7 @@ masalah dan menghasilkan visualisasi yang disimpan di folder `docs/`.
 | Milestone 2 | Selesai | CSP, AC-3, backtracking, dan analisis sensitivitas |
 | Milestone 3 | Selesai (digabung via PR #1) | Knowledge base, embedding, dan vector search |
 | Milestone 4 | Selesai | Agen ReAct, server MCP, jawaban ber-sumber; 15 skenario × 5 run Gemini asli di `docs/m4/` |
-| Milestone 5 | Tahap 1 sampai 4 selesai (PR #5); pengujian ketahanan, bukti demo, dan video menunggu | Dasbor Gradio: streaming, sumber, jejak agen, status MCP, persetujuan manusia |
+| Milestone 5 | Tahap 1 sampai 4 selesai (PR #5); pengujian ketahanan dan pengukuran selesai (docs/m5/ketahanan-dan-ukur.md) | Dasbor Gradio: streaming, sumber, jejak agen, status MCP, persetujuan manusia |
 
 ## Rencana Pengembangan
 
