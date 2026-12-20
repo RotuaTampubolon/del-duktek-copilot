@@ -1,9 +1,10 @@
 # Pengujian ketahanan dan pengukuran (Milestone 5)
 
-Tanggal: 2026-12-20 | Komit: ca74dbb | Pelaksana: Olivia Tambunan | Model: gemini-3.5-flash-lite
+Tanggal: 2026-12-20 | Pelaksana: Olivia Tambunan | Model: gemini-3.5-flash-lite
 Lingkungan: satu laptop, Gemini API Free Tier, jeda 20 detik antar-eksekusi, 5 eksekusi per pertanyaan, sesi baru tiap eksekusi.
 Berkas mentah: `docs/m5/ukur/ukur-20261220-161528.json` (latensi dan variasi), `ukur-20261220-163008.json` (beban serentak),
 `ukur-20261220-155547-kuota-terpotong.json` (run pertama, terpotong kuota).
+`ukur-20261220-231157.json` (pengukuran ulang OOD)
 
 ## 1. Tes otomatis ketahanan
 275 tes lulus (`uv run pytest -q`); 15 di antaranya baru (`tests/app/test_ketahanan.py`): batas konkurensi (24 sesi, batas 3),
