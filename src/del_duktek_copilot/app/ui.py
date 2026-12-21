@@ -379,7 +379,7 @@ class Dashboard:
                             self.btn_approve = gr.Button("Setujui", variant="primary")
                             self.btn_edit = gr.Button("Setujui dengan argumen disunting")
                             self.btn_reject = gr.Button("Tolak", variant="stop")
-                    self.chatbot = gr.Chatbot(show_label=False, placeholder=PLACEHOLDER, layout="bubble", autoscroll=True,
+                    self.chatbot = gr.Chatbot(show_label=False, placeholder=PLACEHOLDER, examples=[{"text": q} for q in EXAMPLES], layout="bubble", autoscroll=True,
                                               render_markdown=True, sanitize_html=True, buttons=["copy"], elem_id="dd-chat")
                     with gr.Row(elem_id="dd-composer", equal_height=False):
                         self.txt = gr.Textbox(show_label=False, placeholder="Tulis pertanyaan atau perintah, lalu tekan Enter", lines=1, max_lines=6,
@@ -424,6 +424,7 @@ class Dashboard:
             self.undo_btn.click(self.on_undo, [self.chatbot, self.sid], rewind_outputs, show_progress="hidden", api_name="batalkan")
             self.edit_btn.click(self.on_edit_last, [self.chatbot, self.sid], rewind_outputs, show_progress="hidden", api_name="sunting")
             self.chatbot.like(self.on_like, [self.sid], None, show_progress="hidden", api_name=False)
+            self.chatbot.example_select(self.on_example, None, [self.txt], show_progress="hidden", api_name=False)
             self.export_btn.click(self.on_export, [self.sid], [self.export_file], show_progress="hidden", api_name="ekspor")
             self.btn_approve.click(self.on_approve, [self.sid], [self.approval_box], concurrency_limit=None, show_progress="hidden", api_name="setujui")
             self.btn_edit.click(self.on_approve_edit, [self.sid, self.args_box], [self.approval_box], concurrency_limit=None, show_progress="hidden",
