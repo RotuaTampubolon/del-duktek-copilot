@@ -152,6 +152,11 @@ class Dashboard:
             gr.Warning("Pesan kosong. Ketik pertanyaan atau perintah Anda.")
             yield self._keep(history)
             return
+        limit = self.svc.config.max_input_chars
+        if len(text) > limit:
+            gr.Warning(f"Pesan {len(text)} karakter, melebihi batas {limit}. Persingkat pesan Anda lalu kirim lagi.")
+            yield self._keep(history)
+            return
         if self.svc.sessions.get(sid) is None:
             if history:
                 gr.Warning("Sesi sebelumnya sudah kedaluwarsa di server; percakapan dimulai dari awal.")
@@ -383,7 +388,7 @@ class Dashboard:
                                               render_markdown=True, sanitize_html=True, buttons=["copy"], elem_id="dd-chat")
                     with gr.Row(elem_id="dd-composer", equal_height=False):
                         self.txt = gr.Textbox(show_label=False, placeholder="Tulis pertanyaan atau perintah, lalu tekan Enter", lines=1, max_lines=6,
-                                              max_length=cfg.max_input_chars, scale=8, container=False, autofocus=True)
+                                              scale=8, container=False, autofocus=True)
                         self.send = gr.Button("Kirim", variant="primary", scale=0, min_width=90)
                         self.stop = gr.Button("Hentikan", variant="stop", scale=0, min_width=90, interactive=False)
                     with gr.Row(elem_classes="dd-tools"):

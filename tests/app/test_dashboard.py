@@ -162,6 +162,20 @@ def test_expired_session_restarts_cleanly_and_empty_message_is_ignored(tmp_db):
     assert len(chat) == 2 and chat[0]["content"] == "Halo" and last(outs, d.sid) != "" and svc.sessions.get(last(outs, d.sid)) is not None
 
 
+def test_overlong_message_is_refused_with_a_warning_and_nothing_is_sent(tmp_db):
+    async def go():
+        svc = make([LLMTurn(text="Halo!")]); d = dash(svc)
+        sid = (await d.on_load())[d.sid]
+        limit = svc.config.max_input_chars
+        outs = await collect(d, "a" * (limit + 1), [], sid)
+        ok = await collect(d, "a" * limit, [], sid)
+        return d, svc, sid, outs, ok
+    d, svc, sid, outs, ok = run(go())
+    assert [o[d.chatbot] for o in outs] == [[]]                      # chat tidak berubah dan tidak ada giliran yang dijalankan
+    assert all(d.txt not in o for o in outs)                         # kotak input tidak dikosongkan: teks pengguna tetap ada
+    assert last(ok, d.chatbot)[0]["role"] == "user"                  # tepat di batas masih diproses
+
+
 def test_llm_failure_is_shown_as_a_friendly_message_and_controls_recover(tmp_db):
     class Boom(ScriptedLLM):
         async def generate_stream(self, *a, **k):
