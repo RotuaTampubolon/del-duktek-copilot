@@ -160,7 +160,7 @@ Rancangan dan pemetaan rubrik: [`docs/m4/arsitektur-agen.md`](docs/m4/arsitektur
 ## Pengujian dan Hasil Ukur
  
 ```bash
-uv run pytest -q                 # 275 tes
+uv run pytest -q                 # 276 tes
 uv run pytest tests/app -q       # hanya dasbor
 ```
  
@@ -258,8 +258,8 @@ del-duktek-copilot/
  
 - **Data dan korpus.** Data operasional sintetis; korpus berupa referensi eksternal, dan dua dokumen (SOP backup dan SOP
   jaringan BPBD DIY) belum terekstrak teksnya sehingga memerlukan OCR.
-- **Sitasi.** Penanda `[n]` pada jawaban belum dapat diklik untuk melompat ke panel Sumber.
-- **Responsivitas.** Belum ada aturan CSS khusus untuk layar sempit atau ponsel.
+- **Responsivitas.** Tata letak menumpuk menjadi satu kolom pada lebar di bawah 900 px, tetapi belum diuji pada perangkat
+  ponsel sungguhan.
 - **Keamanan masukan.** Penolakan injeksi prompt bergantung pada perilaku model; belum ada pelindung di kode.
 - **Alat.** `tugaskan_teknisi` belum memeriksa kecocokan kategori tiket dengan unit teknisi, dan `susun_jadwal_shift`
   belum menyimpan jadwal.
@@ -268,7 +268,7 @@ del-duktek-copilot/
 - **Pengukuran.** Dilakukan pada satu mesin dengan Free Tier dan sampel kecil; angka tidak boleh digeneralisasi ke
   banyak pengguna atau tingkat berbayar.
  
-Rencana lanjutan: sitasi interaktif, CSS responsif, pelindung injeksi prompt, peninjauan manusia atas query evaluasi
+Rencana lanjutan: pelindung injeksi prompt, uji pada perangkat ponsel sungguhan,
 (memisahkan set kalibrasi dan uji), OCR dokumen kosong, dan evaluasi LLM-as-a-Judge.
  
 ## Tim

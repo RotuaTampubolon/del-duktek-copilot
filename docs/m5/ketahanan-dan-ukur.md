@@ -9,7 +9,7 @@ Berkas mentah: `docs/m5/ukur/ukur-20261220-161528.json` (latensi dan variasi), `
 `ukur-dekat-domain.json` (pertanyaan dekat-domain)
 
 ## 1. Tes otomatis ketahanan
-275 tes lulus (`uv run pytest -q`); 15 di antaranya baru (`tests/app/test_ketahanan.py`): batas konkurensi (24 sesi, batas 3),
+276 tes lulus (`uv run pytest -q`); 15 di antaranya baru (`tests/app/test_ketahanan.py`):batas konkurensi (24 sesi, batas 3),
 MCP gagal sejak awal, sambung ulang MCP gagal lalu pulih, alat lambat, dan 11 masukan bermusuhan. Memakai LLM skrip dan server MCP
 asli; tidak membuktikan kualitas Gemini atau kecepatan jaringan, dan pemutusan jaringan ke Gemini tidak diuji sungguhan.
 Isolasi sesi dibuktikan tes yang sudah ada (`test_two_sessions_do_not_leak_history_or_sources`,
