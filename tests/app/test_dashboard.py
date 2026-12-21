@@ -126,7 +126,7 @@ def test_reject_leaves_data_untouched_and_edit_changes_the_arguments(tmp_db):
         async def on_output(o):
             if visible(o.get(d.approval_box)):
                 bad = await d.on_approve_edit(sid, "{bukan json")
-                assert bad == {}                                                    # JSON tidak valid: kartu tetap terbuka, tidak ada keputusan
+                assert list(bad) == [d.approval_box] and bad[d.approval_box].get("visible") is not False      # JSON tidak valid: kartu tetap terbuka, tidak ada keputusan
                 await d.on_approve_edit(sid, json.dumps({**TICKET, "prioritas": "rendah"}))
         await collect(d, "Buat tiket", [], sid, on_output)
     run(edit())
@@ -157,7 +157,7 @@ def test_expired_session_restarts_cleanly_and_empty_message_is_ignored(tmp_db):
         outs = await collect(d, "Halo", stale, sid)
         return d, svc, empty, outs
     d, svc, empty, outs = run(go())
-    assert empty == []
+    assert [o[d.chatbot] for o in empty] == [[]]                     # tidak ada pesan baru, dan tampilan chat tidak dikosongkan
     chat = last(outs, d.chatbot)
     assert len(chat) == 2 and chat[0]["content"] == "Halo" and last(outs, d.sid) != "" and svc.sessions.get(last(outs, d.sid)) is not None
 
@@ -174,7 +174,7 @@ def test_llm_failure_is_shown_as_a_friendly_message_and_controls_recover(tmp_db)
         return d, await collect(d, "Halo", [], sid)
     d, outs = run(go())
     msg = last(outs, d.chatbot)[-1]["content"]
-    assert msg.startswith("⚠️") and "Koneksi" in msg and "Traceback" not in msg and "jaringan putus" not in msg
+    assert msg.startswith("**Gagal:**") and "Koneksi" in msg and "Traceback" not in msg and "jaringan putus" not in msg
     assert last(outs, d.txt)["interactive"] is True
 
 
@@ -190,7 +190,7 @@ def test_stop_marks_the_partial_message_and_new_session_resets_everything(tmp_db
         return d, svc, sid, stopped, again, fresh
     d, svc, sid, stopped, again, fresh = run(go())
     assert "Setengah jawa" in stopped[d.chatbot][-1]["content"] and "Dihentikan" in stopped[d.chatbot][-1]["content"]
-    assert again[d.chatbot][-1]["content"].count("⏹") == 1                                    # idempoten
+    assert again[d.chatbot][-1]["content"].count("Dihentikan oleh pengguna") == 1                                    # idempoten
     assert fresh[d.chatbot] == [] and fresh[d.sid] != sid and svc.sessions.get(sid) is None
     assert "Belum ada jawaban" in fresh[d.sources_html]
 
@@ -265,7 +265,8 @@ def test_retry_is_refused_after_a_write_so_data_is_never_written_twice(tmp_db):
         outs = [o async for o in d.on_retry(last(o1, d.chatbot), sid)]
         return d, svc, sid, llm, n_calls, n_tickets, outs
     (d, svc, sid, llm, n_calls, n_tickets, outs), msg = caught(go)
-    assert outs == [] and len(llm.calls) == n_calls and ticket_count() == n_tickets and len(svc.sessions.get(sid).turns) == 1
+    assert len(outs) == 1 and [m["role"] for m in outs[0][d.chatbot]] == ["user", "assistant"]     # tampilan chat tetap utuh (regresi uji peramban)
+    assert len(llm.calls) == n_calls and ticket_count() == n_tickets and len(svc.sessions.get(sid).turns) == 1
     assert "tidak diulang otomatis" in msg and "buat_tiket" in msg
 
 
@@ -303,7 +304,7 @@ def test_undo_after_a_failed_turn_only_trims_the_view_and_keeps_committed_histor
         svc = make(doc_turns("Versi satu") + [boom]); d = dash(svc); sid = (await d.on_load())[d.sid]
         o1 = await collect(d, "Pertanyaan pertama", [], sid)
         o2 = await collect(d, "Pertanyaan kedua", last(o1, d.chatbot), sid)
-        assert last(o2, d.chatbot)[-1]["content"].startswith("⚠️") and len(svc.sessions.get(sid).turns) == 1
+        assert last(o2, d.chatbot)[-1]["content"].startswith("**Gagal:**") and len(svc.sessions.get(sid).turns) == 1
         return d, svc, sid, await d.on_undo(last(o2, d.chatbot), sid)
     d, svc, sid, out = run(go())
     assert [m["role"] for m in out[d.chatbot]] == ["user", "assistant"] and out[d.chatbot][0]["content"] == "Pertanyaan pertama"
@@ -321,7 +322,7 @@ def test_rewind_is_refused_while_the_agent_is_running(tmp_db):
         finally:
             s.lock.release()
     (d, s, undo, edit), msg = caught(go)
-    assert undo == {} and edit == {} and len(s.turns) == 1 and "masih bekerja" in msg
+    assert list(undo) == [d.chatbot] and list(edit) == [d.chatbot] and len(undo[d.chatbot]) == 2 and len(s.turns) == 1 and "masih bekerja" in msg
 
 
 def test_feedback_is_stored_per_turn_and_export_contains_the_evidence_without_secrets(tmp_db):

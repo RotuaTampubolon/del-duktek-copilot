@@ -14,7 +14,7 @@ def test_citations_become_stable_numbers_and_unknown_ids_are_flagged():
 
 def test_refusal_marker_is_hidden_and_system_warning_becomes_a_quote():
     out = r.render_answer("[TIDAK_DITEMUKAN] Maaf, di luar cakupan.\n\n[Peringatan sistem: jawaban ini gagal verifikasi sitasi — x]", NUMBER, IDS)
-    assert "TIDAK_DITEMUKAN" not in out and out.startswith("Maaf") and "> ⚠️ **Peringatan sistem:** jawaban ini gagal verifikasi sitasi — x" in out
+    assert "TIDAK_DITEMUKAN" not in out and out.startswith("Maaf") and "> **Peringatan sistem:** jawaban ini gagal verifikasi sitasi — x" in out
 
 
 def test_streaming_hides_an_unfinished_citation_or_marker_tail():
@@ -81,3 +81,9 @@ def test_status_panel_lists_tools_and_flags_failing_components():
     html = r.render_status(status)
     for needle in ("Komponen bermasalah", "GEMINI_API_KEY belum diatur", "buat_tiket", "tulis", "menunggu persetujuan", "0,12", "sesi aktif: 3", "terhubung"):
         assert needle in html, needle
+
+
+def test_source_entries_carry_anchor_ids_that_the_citation_chips_jump_to():
+    html = r.render_sources([CITE, {**CITE, "chunk_id": "b-p002-c0003"}], NUMBER, threshold=0.8)
+    assert 'id="dd-src-1"' in html and 'id="dd-src-2"' in html
+    assert "dd-src-" in r.JS and "dd-cite" in r.JS and "dd-cite" in r.CSS          # skrip pembungkus sitasi dan gayanya saling cocok
