@@ -1,3 +1,5 @@
+# Peringatan gaya dan positif palsu (event Gradio dibuat dinamis); tidak memengaruhi program.
+# pylint: disable=consider-using-dict-items,line-too-long,missing-function-docstring,too-many-arguments,too-many-locals
 """Fungsi penyaji (murni, tanpa Gradio) yang mengubah data agen menjadi teks Markdown dan HTML untuk dasbor.
 
 Semua teks yang berasal dari model, dokumen, atau alat DILOLOS (html.escape) sebelum masuk HTML: isi dokumen atau hasil alat
@@ -235,16 +237,17 @@ def render_status(status: dict) -> str:
         cls = {"berhasil": "ok", "siaga": "idle", "berjalan": "run", "menunggu_persetujuan": "warn", "galat": "err", "ditolak": "warn"}.get(st, "idle")
         rows.append(
             f'<tr><td title="{esc(t["description"])}"><code>{esc(t["name"])}</code>'
-            f'<div class="dd-meta2">{"RAG" if t["group"] == "rag" else "MCP"} · {"baca" if t["read_only"] else "tulis"}</div></td>'
+            f'<div class="dd-meta2">{esc(clip(t["description"], 110))}</div></td>'
+            f'<td>{"RAG" if t["group"] == "rag" else "MCP"}</td><td>{"baca" if t["read_only"] else "tulis"}</td>'
             f'<td><span class="dd-badge {cls}">{esc(_STATUS_LABEL.get(st, st))}</span></td>'
             f'<td class="r">{t["calls"]}</td><td class="r">{t["errors"]}</td><td class="r">{num(t["avg_latency_s"], 2)}</td></tr>')
     failing = [f'{k}: {v["detail"]}' for k, v in health.items() if not v["ok"]]
     alert = f'<div class="dd-alert">Komponen bermasalah — {esc("; ".join(failing))}</div>' if failing else ""
-    return (f'<div class="dd-panel">{alert}'
+    return (f'<div class="dd-panel">{alert}{render_chips(health)}'
             f'<div class="dd-meta">Server MCP: <b>{"terhubung" if srv["connected"] else "tidak terhubung"}</b> — {esc(srv["detail"])}'
             f' · sambung ulang: {srv["reconnects"]} · sesi aktif: {status["sessions"]}</div>'
-            '<table class="dd-table"><thead><tr><th>Alat</th><th>Status</th><th class="r">Panggilan</th><th class="r">Galat</th>'
-            f'<th class="r">Rata-rata (dtk)</th></tr></thead><tbody>{"".join(rows) or "<tr><td colspan=5>Belum ada alat terdaftar.</td></tr>"}</tbody></table>'
+            '<table class="dd-table"><thead><tr><th>Alat</th><th>Jalur</th><th>Jenis</th><th>Status</th><th class="r">Panggilan</th><th class="r">Galat</th>'
+            f'<th class="r">Rata-rata (dtk)</th></tr></thead><tbody>{"".join(rows) or "<tr><td colspan=7>Belum ada alat terdaftar.</td></tr>"}</tbody></table>'
             '<div class="dd-note">Papan ini bersifat global dan hanya menyimpan nama alat, status, hitungan, dan latensi; isi pesan pengguna tidak disimpan di sini.</div></div>')
 
 
@@ -256,163 +259,78 @@ def render_approval(name: str, description: str, timeout_s: float) -> str:
 
 
 # ----------------------------------------------------------------------------------------------- gaya
-# Arah desain: ruang kerja datar tanpa kartu. Percakapan berupa teks biasa di kiri; bukti (sumber, jejak, status) berupa buku catatan
-# di rel kanan. Penanda sitasi [n] pada jawaban menjadi tautan yang melompat ke entri sumbernya. Bahnschrift (bawaan Windows) dipakai
-# untuk judul dan angka, Segoe UI Variable untuk teks; tidak ada font yang diunduh, jadi demo tetap jalan tanpa internet.
+# Tema terang permanen, font Poppins, ukuran mengikuti lebar layar.
 CSS = """
-:root{--dd-canvas:#f1f3f6;--dd-paper:#ffffff;--dd-ink:#1f2933;--dd-muted:#5d6975;--dd-line:#dbe0e6;--dd-soft:#e7ebf0;
---dd-accent:#4a6a8a;--dd-accent-ink:#ffffff;--dd-accent-soft:#e3eaf2;
---dd-ok:#4a6a8a;--dd-warn:#4a6a8a;--dd-err:#4a6a8a;--dd-run:#5d6975;--dd-ok-fill:#4a6a8a;--dd-warn-fill:#9db2c7;--dd-err-fill:#4a6a8a;
---dd-display:"Bahnschrift","DIN Alternate","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
---dd-mono:"Cascadia Mono",ui-monospace,Consolas,monospace}
-.dark{--dd-canvas:#14181d;--dd-paper:#1b2027;--dd-ink:#e4e8ed;--dd-muted:#98a2ae;--dd-line:#2b333c;--dd-soft:#232a32;
---dd-accent:#8fb0d3;--dd-accent-ink:#10202f;--dd-accent-soft:#22303f;
---dd-ok:#8fb0d3;--dd-warn:#8fb0d3;--dd-err:#8fb0d3;--dd-run:#98a2ae;--dd-ok-fill:#8fb0d3;--dd-warn-fill:#5f7b99;--dd-err-fill:#8fb0d3}
-.gradio-container{width:100%!important;max-width:1320px!important;margin:0 auto!important;background:var(--dd-canvas)!important;font-feature-settings:"tnum" 1}
-:focus-visible{outline:2px solid var(--dd-accent)!important;outline-offset:2px}
+:root,.dark{color-scheme:light;--bg:#FAF9F6;--card:#fff;--ink:#1c2533;--muted:#5b6573;--line:#e2ded5;--accent:#1f4e8c;--soft:#e8eef7;--font:"Poppins","Segoe UI",system-ui,sans-serif}
+html{font-size:clamp(12.5px,.72vw,24px)}
+.gradio-container{--text-xs:.75rem;--text-sm:.8rem;--text-md:.86rem;--text-lg:.95rem}
+body,gradio-app,.gradio-container{background:var(--bg)!important;color:var(--ink);font-family:var(--font)!important}
+.gradio-container{max-width:100%!important;width:100%!important;padding:.8rem 1.5rem!important}
+.gradio-container :is(button,input,textarea,table,.prose){font-family:var(--font)!important}
 footer{display:none!important}
+:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
 
-/* kepala: nama di kiri, status komponen di kanan, tanpa kotak */
-#dd-top,#dd-top>*,#dd-top .html-container{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
-#dd-top{align-items:center!important;gap:1rem;margin:.5rem 0 1.5rem}
-.dd-head h1{margin:0;font-family:var(--dd-display);font-weight:600;font-size:1.6rem;line-height:1.1;letter-spacing:-.012em;font-variation-settings:"wdth" 90;color:var(--dd-ink)}
-.dd-sub{color:var(--dd-muted);font-size:.93rem;margin-top:.3rem}
-.dd-chips{display:flex;flex-wrap:wrap;gap:.35rem 1.2rem;justify-content:flex-end}
-.dd-chip{display:inline-flex;align-items:center;gap:.45rem;font-size:.85rem;color:var(--dd-muted)}
-.dd-chip i{display:none}
-.dd-chip:not(.err){display:none}
-.dd-chip.err{padding:.1rem .55rem;border-radius:4px;background:var(--dd-accent);color:var(--dd-accent-ink);font-weight:600}
+#dd-top{align-items:center;border-bottom:2px solid var(--accent);padding-bottom:.5rem}
+.dd-head h1{margin:0;font-size:1.25rem;font-weight:600;color:var(--accent)}
+.dd-sub,.dd-meta,.dd-meta2,.dd-note,.dd-empty,.dd-id{color:var(--muted);font-size:.8rem}
+.dd-chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end}
+.dd-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .7rem;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:.8rem}
+.dd-chip i{width:.5rem;height:.5rem;border-radius:50%;background:#1e8449}
+.dd-chip.err i{background:#b03a2e}
 
-/* dua zona: percakapan | rel bukti. Kolom percakapan setinggi layar: daftar pesan menyusut bila kartu persetujuan muncul. */
-#dd-main{gap:2.2rem!important}
-#dd-rail{border-left:1px solid var(--dd-line)!important;padding-left:1.6rem!important;align-self:stretch;max-height:calc(100dvh - 150px);overflow-y:auto}
-#dd-rail,#dd-conv{background:none!important;box-shadow:none!important}
-#dd-conv{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;height:calc(100dvh - 150px);min-height:540px;gap:.5rem!important}
-#dd-conv>*{flex:0 0 auto}
+#dd-main{gap:1rem!important;align-items:stretch}
+#dd-conv,#dd-rail{height:calc(100dvh - 7.5rem);min-height:32rem;overflow:auto;flex-wrap:nowrap!important}
+#dd-conv{display:flex!important;flex-direction:column;gap:.5rem!important}
+#dd-conv>*{flex:0 0 auto!important}
+#dd-chat{flex:1 1 0!important;height:auto!important;min-height:12rem;background:var(--card)!important;border:1px solid var(--line)!important;border-radius:10px}
+#dd-chat .message-content,#dd-chat .prose,#dd-chat .message-content :is(p,li){font-size:.9rem;line-height:1.6;color:var(--ink)}
+#dd-composer textarea{font-size:.9rem!important}
+#dd-chat .user.message{background:var(--soft)!important;border-color:var(--soft)!important}
+#dd-chat .bot.message{background:var(--bg)!important;border-color:var(--line)!important}
+#dd-chat .message-content p:last-child>em:only-child{display:block;font-style:normal;font-size:.75rem;color:var(--muted)}
+.dd-cite{color:var(--accent);background:var(--soft);border-radius:4px;padding:0 .2em;font-weight:600;cursor:pointer;text-decoration:none!important}
 
-/* percakapan datar: jawaban asisten = teks di kanvas, pesan pengguna = blok bertinta di kanan */
-#dd-chat{flex:1 1 0!important;height:auto!important;min-height:110px;border:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden}
-#dd-chat>.wrapper{height:100%;min-height:0;background:transparent!important}
-#dd-chat .panel-wrap,#dd-chat .message-wrap{background:transparent!important}
+#dd-composer,.dd-tools{gap:.5rem!important;align-items:stretch}
+.gradio-container button{border-radius:8px;font-weight:500;font-size:.82rem!important;min-height:2.3rem}
+.dd-tools>button{min-width:0!important}
+.gradio-container button.primary{background:var(--accent);color:#fff}
+.gradio-container button.secondary,.gradio-container button.stop{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.gradio-container button:disabled{opacity:.45}
+
+#dd-approval{border:2px solid #b7791f!important;border-radius:10px;background:#fff8e8!important;padding:.8rem}
+.dd-approve-h{font-weight:600;color:#8a5a0a}
+
+#dd-rail{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.5rem .9rem!important}
+.dd-panel{font-size:.8rem;line-height:1.55;overflow-x:auto}
+#dd-rail .dd-chips,.dd-table .dd-meta2{display:none}
+.dd-src .dd-meta2,.dd-src .dd-id{font-size:.72rem;line-height:1.5}
+.dd-h,.dd-title{font-weight:600}
+.dd-src{display:grid;grid-template-columns:2.4rem 1fr;gap:.4rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.dd-src.dd-flash{background:var(--soft)}
+.dd-ref,.dd-n{color:var(--accent);font-weight:600;margin-right:.3rem}
+.dd-quote{margin:.4rem 0;padding-left:.7rem;border-left:3px solid var(--soft);white-space:normal}
+.dd-bar{position:relative;height:4px;background:var(--line);margin:.5rem 0}
+.dd-bar-fill,.dd-bar-tick{position:absolute;top:0;bottom:0;background:var(--accent)}
+.dd-bar-tick{width:2px;background:var(--ink)}
+.dd-badge{display:inline-block;padding:0 .5rem;border-radius:99px;font-size:.75rem;font-weight:500;background:#eeece6;color:var(--muted)}
+.dd-badge.ok{background:#e3f2e8;color:#1e6b3a}.dd-badge.warn{background:#fdf0d5;color:#8a5a0a}
+.dd-badge.err{background:#fbe5e2;color:#9b2c20}.dd-badge.run{background:var(--soft);color:var(--accent)}
+.dd-step{padding:.2rem 0 .2rem .8rem;border-left:2px solid var(--line)}
+.dd-row pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);padding:.5rem;max-height:15rem;overflow:auto}
+.dd-alert{border-left:3px solid #b03a2e;background:#fbe5e2;padding:.4rem .7rem}
+.dd-table{width:100%;border:0!important;border-collapse:collapse;font-size:.76rem}
+.dd-table th,.dd-table td{padding:.4rem;border:0!important;border-bottom:1px solid var(--line)!important;text-align:left;vertical-align:top}
+.dd-table .r{text-align:right}
+
 #dd-chat .top-panel{display:none!important}
-#dd-chat .user.message,#dd-chat .bot.message{background:transparent!important;border:0!important;padding:0!important}
-#dd-chat .message-row.panel,#dd-chat .message-row.panel.user-row,#dd-chat .message-row.panel.bot-row{background:transparent!important;border:0!important;padding:.35rem 0!important}
-#dd-chat .message-wrap{gap:.6rem}
-#dd-chat .message-buttons-left,#dd-chat .message-buttons-right{opacity:.5;transition:opacity .15s}
-#dd-chat .message-row:hover .message-buttons-left{opacity:1}
-#dd-chat .message-content,#dd-chat .prose{font-size:1.02rem;line-height:1.68;color:var(--dd-ink)}
-#dd-chat .message-content{max-width:72ch}
-#dd-chat .message-content p{margin:.1rem 0 .7rem}
-#dd-chat .user-row .message-buttons-right{display:none!important}
-#dd-chat .user-row .message.panel-full-width{display:flex;justify-content:flex-end;width:100%}
-#dd-chat .user-row .message.panel-full-width>div{flex:0 1 auto!important;width:auto!important;max-width:80%}
-#dd-chat .user-row .message-content{background:var(--dd-accent-soft);padding:.6rem .95rem;border-radius:12px 12px 3px 12px;max-width:none}
-#dd-chat .user-row .message-content p{margin:0}
-#dd-chat .message-content blockquote{margin:.6rem 0;padding:.45rem .9rem;border-left:3px solid var(--dd-warn-fill);background:color-mix(in srgb,var(--dd-warn-fill) 14%,transparent);border-radius:0 6px 6px 0}
-#dd-chat .message-content blockquote p{margin:0}
-#dd-chat .message-content code{font-family:var(--dd-mono);font-size:.88em;background:var(--dd-soft);padding:.05em .35em;border-radius:4px}
-#dd-chat .message-content p:last-child>em:only-child{display:block;font-style:normal;font-size:.82rem;color:var(--dd-muted);margin-top:.2rem}
-#dd-chat .placeholder{color:var(--dd-muted);text-align:left;align-items:flex-start;max-width:50ch;margin:0;font-size:1rem;line-height:1.65}
-#dd-chat .placeholder h3{font-family:var(--dd-display);font-weight:600;font-size:1.4rem;color:var(--dd-ink);margin:0 0 .5rem}
-#dd-chat .icon-button-wrapper{background:transparent!important;border:0!important}
-#dd-chat .examples,#dd-chat .example-container{text-align:left}
-#dd-chat .examples-holder,#dd-chat .examples{display:flex!important;flex-direction:column!important;gap:0!important;width:100%;max-width:560px}
-#dd-chat .example{width:100%!important}
-#dd-chat .example:first-child{margin-top:1.1rem!important}
-#dd-chat .examples,#dd-chat .examples-holder,#dd-chat .example-container{padding:0!important;margin:0!important}
-#dd-chat .example{background:transparent!important;border:0!important;border-top:1px solid var(--dd-soft)!important;border-radius:0!important;box-shadow:none!important;color:var(--dd-muted)!important;text-align:left;padding:.65rem .1rem!important;font-size:.92rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#dd-chat .example:hover{color:var(--dd-accent)!important;background:transparent!important}
-.dd-cite{display:inline-block;min-width:1.25em;padding:0 .2em;margin:0 .02em 0 .08em;border-radius:4px;background:var(--dd-accent-soft);color:var(--dd-accent);font-family:var(--dd-display);font-size:.84em;font-weight:600;line-height:1.45;text-align:center;cursor:pointer;text-decoration:none}
-.dd-cite:hover{background:var(--dd-accent);color:var(--dd-accent-ink)}
-
-/* penyusun pesan: satu kotak, satu tombol aksi (Kirim atau Hentikan, yang tidak aktif disembunyikan) */
-#dd-composer{align-items:flex-end!important;gap:.5rem!important;background:var(--dd-paper)!important;border:1px solid var(--dd-line)!important;border-radius:14px!important;padding:.35rem .4rem .35rem .5rem!important;margin-top:.4rem}
-#dd-composer:focus-within{border-color:var(--dd-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--dd-accent) 18%,transparent)!important}
-#dd-composer>*{background:none!important;border:0!important;box-shadow:none!important}
-#dd-composer textarea{font-size:1rem!important;line-height:1.5!important;border:0!important;box-shadow:none!important;background:transparent!important;padding:.45rem .4rem!important}
-#dd-composer textarea:focus{outline:none!important;box-shadow:none!important}
-#dd-composer button{min-width:6.2rem!important;max-width:6.2rem;height:2.5rem;border-radius:10px!important;font-family:var(--dd-display);font-size:.98rem!important;font-weight:600!important;letter-spacing:.01em}
-#dd-composer button.primary{background:var(--dd-accent)!important;color:var(--dd-accent-ink)!important;border:0!important}
-#dd-composer button.primary:hover:not(:disabled){filter:brightness(1.08)}
-#dd-composer button.stop{background:transparent!important;color:var(--dd-err)!important;border:1.5px solid var(--dd-err-fill)!important}
-#dd-composer button:disabled{display:none!important}
-
-/* kendali giliran: teks polos, bukan deretan tombol */
-.dd-tools{gap:.2rem 1.1rem!important;margin-top:.2rem;flex-wrap:wrap!important;align-items:center!important;background:none!important;border:0!important}
-.dd-tools>button{flex:0 0 auto!important;min-width:0!important;width:auto!important;padding:.2rem .1rem!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--dd-muted)!important;font-size:.86rem!important;font-weight:500!important;white-space:nowrap}
-.dd-tools>button:hover:not(:disabled){color:var(--dd-accent)!important;text-decoration:underline;text-underline-offset:3px}
-.dd-tools>button:disabled{opacity:.4}
-.dd-tools>button:nth-child(4){margin-left:auto}
-
-/* kartu persetujuan: satu-satunya blok bertekanan, karena menyangkut perubahan data */
-#dd-approval{background:transparent!important;border:0!important;border-top:2px solid var(--dd-ink)!important;border-bottom:1px solid var(--dd-line)!important;border-radius:0!important;box-shadow:none!important;gap:.5rem!important;padding:.75rem 0 .85rem!important;margin:.4rem 0 .5rem;overflow:visible}
-#dd-approval>*,#dd-approval .block,#dd-approval .form,#dd-approval .html-container{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
-#dd-approval label>span{font-size:.82rem!important;color:var(--dd-muted)!important}
-#dd-approval textarea{font-family:var(--dd-mono)!important;font-size:.84rem!important;background:var(--dd-paper)!important;border:1px solid var(--dd-line)!important;border-radius:2px!important}
-#dd-approval .form{gap:.6rem!important}
-#dd-approval .row{gap:1.2rem!important;justify-content:flex-end!important;align-items:center!important;flex-wrap:wrap!important;margin-top:.2rem}
-#dd-approval button{flex:0 0 auto!important;min-width:0!important;width:auto!important;white-space:nowrap;font-size:.9rem!important;box-shadow:none!important}
-#dd-approval button.primary{order:3;background:var(--dd-accent)!important;color:var(--dd-accent-ink)!important;border:0!important;border-radius:4px!important;padding:.5rem 1.4rem!important;font-weight:600!important}
-#dd-approval button.secondary{order:2;background:transparent!important;border:0!important;color:var(--dd-accent)!important;font-weight:500!important;padding:.3rem 0!important;text-decoration:underline;text-underline-offset:3px}
-#dd-approval button.stop{order:1;background:transparent!important;border:0!important;color:var(--dd-muted)!important;font-weight:500!important;padding:.3rem 0!important;text-decoration:underline;text-underline-offset:3px}
-#dd-approval button.stop:hover,#dd-approval button.secondary:hover{color:var(--dd-ink)!important}
-.dd-approve{padding:0}
-.dd-approve-h{font-family:var(--dd-display);font-weight:600;font-size:1.1rem;margin-bottom:.3rem;color:var(--dd-ink)}
-
-/* rel kanan: tab bergaris bawah */
-#dd-rail .tab-wrapper{border:0!important;border-bottom:1px solid var(--dd-line)!important}
-#dd-rail .tab-container{border:0!important;gap:1.3rem}
-#dd-rail .tab-container::after{display:none!important}
-#dd-rail .tab-container button{font-family:var(--dd-display);font-size:1rem!important;font-weight:500!important;color:var(--dd-muted)!important;background:none!important;border:0!important;padding:.5rem 0!important;margin-bottom:-1px}
-#dd-rail .tab-container button.selected{color:var(--dd-ink)!important;box-shadow:inset 0 -2px 0 var(--dd-accent)!important}
-#dd-rail .tabitem,#dd-rail .block{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
-#dd-refresh{align-self:flex-start!important;width:auto!important;min-width:0!important;flex:0 0 auto!important;margin-top:.4rem;border:0!important;background:none!important;color:var(--dd-muted)!important;padding:0!important;font-size:.85rem!important;box-shadow:none!important}
-
-/* isi panel */
-.dd-panel{font-size:.93rem;line-height:1.55;color:var(--dd-ink);overflow-x:auto}
-.dd-h{font-family:var(--dd-display);font-weight:600;font-size:1.05rem;margin:.2rem 0 .5rem}
-.dd-empty{color:var(--dd-muted);padding:.4rem 0;max-width:46ch}
-.dd-note{color:var(--dd-muted);font-size:.83rem;margin:.5rem 0}
-.dd-alert{border-left:3px solid var(--dd-err-fill);padding:.4rem .75rem;margin-bottom:.9rem;background:color-mix(in srgb,var(--dd-err-fill) 14%,transparent);border-radius:0 6px 6px 0}
-.dd-src{display:grid;grid-template-columns:2.4rem 1fr;gap:.4rem;padding:1rem 0;border-top:1px solid var(--dd-line);scroll-margin-top:1rem}
-.dd-h+.dd-src{border-top:0;padding-top:.3rem}
-.dd-src.dd-flash{animation:dd-flash 1.6s ease-out}
-@keyframes dd-flash{0%{background:var(--dd-accent-soft)}100%{background:transparent}}
-.dd-ref{font-family:var(--dd-display);font-weight:600;font-size:1.3rem;line-height:1.2;color:var(--dd-accent)}
-.dd-title{font-weight:600;line-height:1.35}
-.dd-meta{color:var(--dd-muted);font-size:.85rem;margin:.25rem 0}
-.dd-meta2{color:var(--dd-muted);font-size:.8rem}
-.dd-meta2 b{font-weight:600;color:var(--dd-ink)}
-.dd-id{font-size:.76rem;color:var(--dd-muted);margin-top:.4rem;word-break:break-all}
-.dd-id code,.dd-panel code{font-family:var(--dd-mono);font-size:.9em;background:none;padding:0}
-.dd-quote{margin:.55rem 0;padding:.15rem 0 .15rem .85rem;border-left:3px solid var(--dd-accent-soft);font-size:.88rem;white-space:pre-wrap;color:var(--dd-ink)}
-.dd-src details>summary{cursor:pointer;color:var(--dd-accent);font-size:.85rem}
-.dd-bar{position:relative;height:4px;border-radius:2px;background:var(--dd-soft);margin:.6rem 0}
-.dd-bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--dd-ok-fill)}
-.dd-bar-fill.dd-near{background:var(--dd-warn-fill)}
-.dd-bar-tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--dd-ink)}
-.dd-badge{display:inline-block;padding:.02rem .45rem;border-radius:4px;font-size:.76rem;font-weight:600;line-height:1.5;color:var(--dd-muted);background:color-mix(in srgb,currentColor 12%,transparent)}
-.dd-badge.ok{color:var(--dd-accent)}.dd-badge.warn{color:var(--dd-accent);background:transparent;box-shadow:inset 0 0 0 1px var(--dd-accent)}
-.dd-badge.err{color:var(--dd-accent-ink);background:var(--dd-accent)}.dd-badge.run,.dd-badge.idle{color:var(--dd-muted)}
-.dd-badge.idle{color:var(--dd-muted)}
-.dd-turn{margin:.2rem 0 1.1rem}
-.dd-turn>summary{cursor:pointer;font-weight:600;padding:.3rem 0}
-.dd-step{margin:0 0 0 .6rem;padding:.25rem 0 .25rem 1rem;border-left:2px solid var(--dd-line)}
-.dd-step>summary{cursor:pointer;font-weight:500;padding:.15rem 0}
-.dd-body{padding:.3rem 0 .5rem}
-.dd-row{margin:.4rem 0}
-.dd-row pre{margin:.3rem 0;padding:.6rem .75rem;border-radius:8px;background:var(--dd-canvas);border:1px solid var(--dd-line);overflow:auto;max-height:240px;font-family:var(--dd-mono);font-size:.78rem;white-space:pre-wrap;word-break:break-word}
-.dd-n{display:inline-block;min-width:1.4rem;text-align:center;border-radius:999px;background:var(--dd-accent);color:var(--dd-accent-ink);font-family:var(--dd-display);font-size:.76rem;font-weight:600;margin-right:.3rem}
-.dd-table{width:100%;border:0!important;border-collapse:collapse;font-size:.84rem;margin-top:.7rem;table-layout:auto}
-.dd-table tr,.dd-table thead,.dd-table tbody{border:0!important;background:none!important}
-.dd-table th{font-weight:600;color:var(--dd-muted)}
-.dd-table th,.dd-table td{padding:.5rem .4rem;border:0!important;border-bottom:1px solid var(--dd-line)!important;text-align:left;vertical-align:top;background:none!important}
-.dd-table .r{text-align:right;font-variant-numeric:tabular-nums}
-
-@media (max-width:900px){#dd-main{flex-direction:column!important}#dd-rail{border-left:0!important;padding-left:0!important;border-top:1px solid var(--dd-line);padding-top:1rem!important;max-height:none;overflow:visible}
-#dd-conv{height:auto;min-height:0}#dd-chat{flex:none!important;height:56dvh!important}.dd-chips{justify-content:flex-start}#dd-top{flex-direction:column;align-items:flex-start!important}
-.dd-tools>button:nth-child(4){margin-left:0}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#dd-chat :is(.message-buttons-left,.message-buttons-right) *{border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+@media (hover:hover){#dd-chat :is(.message-buttons-left,.message-buttons-right){opacity:0;transition:opacity .15s}
+#dd-chat .message-row:is(:hover,:focus-within) :is(.message-buttons-left,.message-buttons-right),#dd-chat .message-row:is(:hover,:focus-within)+* {opacity:1}
+#dd-chat :is(.message-buttons-left,.message-buttons-right):is(:hover,:focus-within){opacity:1}}
+.dd-chips{gap:1rem}
+.dd-chip{border:0;background:none;padding:0;color:var(--muted)}
+.dd-chip.err{color:#b03a2e;font-weight:600}
+@media (max-width:900px){#dd-main{flex-direction:column!important}#dd-main>div{width:100%!important;min-width:0!important}#dd-conv,#dd-rail{height:auto;min-height:0}#dd-chat{flex:none!important;height:60dvh!important}}
 """
 
 # Pembungkus penanda sitasi: "[n]" pada jawaban dijadikan tombol kecil yang membuka tab Sumber dan menyorot entri ke-n. Hanya mengubah teks

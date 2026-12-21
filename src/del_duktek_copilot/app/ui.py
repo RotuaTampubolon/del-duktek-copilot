@@ -1,3 +1,5 @@
+# Peringatan gaya dan positif palsu (event Gradio dibuat dinamis); tidak memengaruhi program.
+# pylint: disable=attribute-defined-outside-init,broad-exception-caught,line-too-long,missing-function-docstring,no-member,protected-access,raise-missing-from,superfluous-parens,too-many-branches,too-many-instance-attributes,too-many-locals,too-many-statements,unused-argument,unused-import
 """Dasbor web Gradio (gr.Blocks + gr.Chatbot) di atas CopilotService.
 
 UI tidak memegang keadaan percakapan: ``gr.State`` hanya berisi ID sesi, sedangkan riwayat, sumber, dan persetujuan ada pada
@@ -369,9 +371,6 @@ class Dashboard:
                 self.chips = gr.HTML(render_chips(self.svc.status()["health"]), elem_id="dd-chips")
             with gr.Row(elem_id="dd-main", equal_height=False):
                 with gr.Column(scale=3, min_width=360, elem_id="dd-conv"):
-                    self.chatbot = gr.Chatbot(show_label=False, placeholder=PLACEHOLDER, layout="panel", autoscroll=True,
-                                              examples=[{"text": e} for e in EXAMPLES],
-                                              render_markdown=True, sanitize_html=True, buttons=["copy"], elem_id="dd-chat")
                     with gr.Group(visible=False, elem_id="dd-approval") as self.approval_box:
                         self.approval_info = gr.HTML()
                         self.args_box = gr.Textbox(label="Argumen alat (JSON, dapat disunting)", lines=4, max_lines=10, interactive=True)
@@ -380,6 +379,8 @@ class Dashboard:
                             self.btn_approve = gr.Button("Setujui", variant="primary")
                             self.btn_edit = gr.Button("Setujui dengan argumen disunting")
                             self.btn_reject = gr.Button("Tolak", variant="stop")
+                    self.chatbot = gr.Chatbot(show_label=False, placeholder=PLACEHOLDER, layout="bubble", autoscroll=True,
+                                              render_markdown=True, sanitize_html=True, buttons=["copy"], elem_id="dd-chat")
                     with gr.Row(elem_id="dd-composer", equal_height=False):
                         self.txt = gr.Textbox(show_label=False, placeholder="Tulis pertanyaan atau perintah, lalu tekan Enter", lines=1, max_lines=6,
                                               max_length=cfg.max_input_chars, scale=8, container=False, autofocus=True)
@@ -422,7 +423,6 @@ class Dashboard:
                               self.sources_html, self.trace_html, self.status_html]
             self.undo_btn.click(self.on_undo, [self.chatbot, self.sid], rewind_outputs, show_progress="hidden", api_name="batalkan")
             self.edit_btn.click(self.on_edit_last, [self.chatbot, self.sid], rewind_outputs, show_progress="hidden", api_name="sunting")
-            self.chatbot.example_select(self.on_example, None, [self.txt], show_progress="hidden", api_name=False)
             self.chatbot.like(self.on_like, [self.sid], None, show_progress="hidden", api_name=False)
             self.export_btn.click(self.on_export, [self.sid], [self.export_file], show_progress="hidden", api_name="ekspor")
             self.btn_approve.click(self.on_approve, [self.sid], [self.approval_box], concurrency_limit=None, show_progress="hidden", api_name="setujui")
@@ -441,30 +441,23 @@ def build_ui(service: CopilotService) -> gr.Blocks:
     return Dashboard(service).build()
 
 
-# Font sistem saja: demo langsung tidak boleh bergantung pada akses internet ke layanan font. Bahnschrift (bawaan Windows 10+) dipakai
-# untuk judul dan angka lewat CSS; Gradio hanya perlu tahu font teks dan font monospasi.
-THEME = gr.themes.Base(
-    primary_hue=gr.themes.Color(name="biru_kabut", c50="#f1f5f9", c100="#e3eaf2", c200="#c8d6e5", c300="#a3b9d0", c400="#7897b6", c500="#5c7fa0",
-                                c600="#4a6a8a", c700="#3d566f", c800="#304358", c900="#243241", c950="#10202f"),
-    neutral_hue="slate", radius_size=gr.themes.sizes.radius_md, spacing_size=gr.themes.sizes.spacing_md, text_size=gr.themes.sizes.text_md,
-    font=["Segoe UI Variable Text", "Segoe UI", "system-ui", "-apple-system", "Roboto", "sans-serif"],
-    font_mono=["Cascadia Mono", "ui-monospace", "Consolas", "monospace"],
-).set(
-    body_background_fill="#f1f3f6", body_background_fill_dark="#14181d",
-    background_fill_primary="#ffffff", background_fill_primary_dark="#1b2027",
-    background_fill_secondary="#f1f3f6", background_fill_secondary_dark="#14181d",
-    block_background_fill="transparent", block_background_fill_dark="transparent",
-    block_border_width="0px", block_shadow="none", block_shadow_dark="none",
-    border_color_primary="#dbe0e6", border_color_primary_dark="#2b333c",
-    button_primary_background_fill="#4a6a8a", button_primary_background_fill_hover="#3d566f",
-    button_primary_background_fill_dark="#8fb0d3", button_primary_background_fill_hover_dark="#a3c0df",
-    button_primary_text_color="#ffffff", button_primary_text_color_dark="#10202f",
-    button_secondary_background_fill="transparent", button_secondary_background_fill_dark="transparent",
-    input_background_fill="#ffffff", input_background_fill_dark="#1b2027",
-    button_cancel_background_fill="transparent", button_cancel_background_fill_hover="#e3eaf2", button_cancel_text_color="#4a6a8a",
-    button_cancel_border_color="#4a6a8a", button_cancel_background_fill_dark="transparent", button_cancel_background_fill_hover_dark="#22303f",
-    button_cancel_text_color_dark="#8fb0d3", button_cancel_border_color_dark="#8fb0d3",
+# Tema terang permanen. Poppins diambil dari Google Fonts; tanpa internet memakai font cadangan.
+BG, INK, LINE, ACCENT = "#FAF9F6", "#1c2533", "#e2ded5", "#1f4e8c"
+THEME = gr.themes.Base(font=[gr.themes.GoogleFont("Poppins"), "Segoe UI", "sans-serif"]).set(
+    body_background_fill=BG, background_fill_primary="#ffffff", background_fill_secondary=BG, block_background_fill="#ffffff",
+    body_text_color=INK, block_label_text_color=INK, block_title_text_color=INK, border_color_primary=LINE, input_background_fill="#ffffff",
+    button_primary_background_fill=ACCENT, button_primary_background_fill_hover="#173b6b", button_primary_text_color="#ffffff",
 )
+# Samakan semua nilai mode gelap dengan mode terang, sehingga tema laptop tidak berpengaruh.
+for _k in [k for k in vars(THEME) if k.endswith("_dark")]:
+    if hasattr(THEME, _k[:-5]):
+        setattr(THEME, _k, getattr(THEME, _k[:-5]))
+
+# Cadangan: buang kelas "dark" bila Gradio tetap menambahkannya (mis. ?__theme=dark).
+LIGHT_HEAD = """<script>
+new MutationObserver(() => document.querySelectorAll('.dark').forEach(e => e.classList.remove('dark')))
+  .observe(document.documentElement, {subtree: true, childList: true, attributes: true, attributeFilter: ['class']});
+</script>"""
 
 
 def main(argv: Optional[list[str]] = None) -> None:
@@ -481,4 +474,4 @@ def main(argv: Optional[list[str]] = None) -> None:
     svc = CopilotService(cfg, root=Path.cwd())
     demo = build_ui(svc)
     demo.queue(default_concurrency_limit=cfg.max_concurrent_runs * 2)
-    demo.launch(server_name=a.host, server_port=a.port, theme=THEME, css=CSS, js=JS, show_error=False, quiet=False)
+    demo.launch(server_name=a.host, server_port=a.port, theme=THEME, css=CSS, js=JS, head=LIGHT_HEAD, show_error=False, quiet=False)
