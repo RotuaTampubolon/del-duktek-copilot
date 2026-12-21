@@ -1,0 +1,453 @@
+{
+  "waktu": "2026-12-21T16:28:29",
+  "konfigurasi": {
+    "persist_dir": "results\\chroma-e5-base",
+    "collection": "duktek-corpus",
+    "chunks_path": "data\\processed\\corpus_chunks.jsonl",
+    "embed_model": "intfloat/multilingual-e5-base",
+    "threshold": "0.8323",
+    "hybrid": "True",
+    "llm_model": "gemini-3.5-flash-lite",
+    "temperature": "0.2",
+    "llm_timeout_s": "90.0",
+    "tool_timeout_s": "20.0",
+    "approval_timeout_s": "120.0",
+    "max_steps": "8",
+    "max_sessions": "200",
+    "session_ttl_s": "7200.0",
+    "max_history_turns": "10",
+    "max_concurrent_runs": "4",
+    "max_input_chars": "2000",
+    "require_approval": "True"
+  },
+  "langkah": [
+    {
+      "pertanyaan": "Bagaimana prosedur penanganan gangguan jaringan lokal menurut dokumen?",
+      "token_events": 18,
+      "ttft_s": 6.108932256698608,
+      "total_s": 7.345698356628418,
+      "events": [
+        {
+          "type": "tool_start",
+          "step": 1,
+          "name": "cari_dokumen",
+          "args": {
+            "kueri": "penanganan gangguan jaringan lokal"
+          },
+          "via": "rag",
+          "rationale": "(model tidak menuliskan alasan)",
+          "read_only": true
+        },
+        {
+          "type": "tool_end",
+          "step": 1,
+          "name": "cari_dokumen",
+          "via": "rag",
+          "outcome": "ok",
+          "ok": true,
+          "cached": false,
+          "latency_s": 0.1
+        },
+        {
+          "type": "final"
+        }
+      ],
+      "refused": false,
+      "jawaban": "Berdasarkan dokumen yang tersedia (perlu dicatat bahwa dokumen-dokumen berikut merupakan referensi eksternal dan bukan SOP resmi IT Del), prosedur penanganan gangguan jaringan lokal meliputi langkah-langkah berikut:\n\n1. Staf Divisi Jaringan yang bertugas melakukan monitoring menemukan gangguan pada node jaringan lokal atau menerima laporan dari pengguna melalui Front Office (FO) [sumber: network-unm-sop-2019-p003-c0006].\n2. Petugas Helpdesk/FO meneruskan laporan tersebut ke Staf Jaringan [sumber: network-unm-sop-2019-p003-c0006].\n3. Staf Divisi Jaringan segera melakukan pengecekan [sumber: network-unm-sop-2019-p003-c0006], menganalisa serta mengidentifikasi bentuk gangguan, dan menyusun rencana tindakan penanganan [sumber: network-iain-metro-sop-tipd-2024-p002-c0006].\n4. Staf Jaringan melakukan perbaikan atau penggantian sesuai dengan permasalahan dan estimasi waktu pemulihan atau perintah dari Koordinator Divisi Jaringan [sumber: network-iain-metro-sop-tipd-2024-p002-c0006, network-unm-sop-2019-p003-c0011].\n5. Setelah gangguan teratasi dan jaringan berfungsi normal, Staf Jaringan melaporkan hasil penanganan kepada Koordinator Divisi Jaringan untuk selanjutnya dilaporkan kepada pimpinan/pengguna [sumber: network-iain-metro-sop-tipd-2024-p002-c0006, network-unm-sop-2019-p003-c0011].",
+      "sumber": [
+        "network-unm-sop-2019-p003-c0006",
+        "network-iain-metro-sop-tipd-2024-p002-c0006",
+        "network-unm-sop-2019-p003-c0011"
+      ],
+      "grounding_ok": true,
+      "model": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "pertanyaan": "Tolong ringkas jawaban tadi dalam dua kalimat.",
+      "token_events": 8,
+      "ttft_s": 2.8693833351135254,
+      "total_s": 3.3306524753570557,
+      "events": [
+        {
+          "type": "final"
+        }
+      ],
+      "refused": false,
+      "jawaban": "Prosedur penanganan gangguan jaringan lokal dimulai dari pelaporan atau pemutakhiran masalah oleh staf, yang dilanjutkan dengan analisis, identifikasi, dan perbaikan atau penggantian perangkat [sumber: network-unm-sop-2019-p003-c0006, network-iain-metro-sop-tipd-2024-p002-c0006]. Setelah gangguan teratasi dan jaringan kembali normal, staf terkait wajib melaporkan hasilnya kepada koordinator [sumber: network-iain-metro-sop-tipd-2024-p002-c0006, network-unm-sop-2019-p003-c0011].",
+      "sumber": [
+        "network-unm-sop-2019-p003-c0006",
+        "network-iain-metro-sop-tipd-2024-p002-c0006",
+        "network-unm-sop-2019-p003-c0011"
+      ],
+      "grounding_ok": true,
+      "model": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "pertanyaan": "Tolong buatkan tiket: Printer lab 3 mati total, kategori perangkat, prioritas sedang, pelapor Budi, deskripsi: printer tidak menyala sejak pagi.",
+      "token_events": 7,
+      "ttft_s": 3.835538625717163,
+      "total_s": 4.140560626983643,
+      "events": [
+        {
+          "type": "draft_reset",
+          "rationale": "Untuk membuat tiket baru sesuai permintaan Anda, saya akan memanggil alat `buat_tiket`."
+        },
+        {
+          "type": "approval_required",
+          "step": 1,
+          "name": "buat_tiket",
+          "args": {
+            "judul": "Printer lab 3 mati total",
+            "kategori": "perangkat",
+            "deskripsi": "printer tidak menyala sejak pagi",
+            "prioritas": "sedang",
+            "pelapor": "Budi"
+          }
+        },
+        {
+          "type": "tool_start",
+          "step": 1,
+          "name": "buat_tiket",
+          "args": {
+            "judul": "Printer lab 3 mati total",
+            "kategori": "perangkat",
+            "deskripsi": "printer tidak menyala sejak pagi",
+            "prioritas": "sedang",
+            "pelapor": "Budi"
+          },
+          "via": "mcp",
+          "rationale": "Untuk membuat tiket baru sesuai permintaan Anda, saya akan memanggil alat `buat_tiket`.",
+          "read_only": false
+        },
+        {
+          "type": "tool_end",
+          "step": 1,
+          "name": "buat_tiket",
+          "via": "mcp",
+          "outcome": "ok",
+          "ok": true,
+          "cached": false,
+          "latency_s": 0.03
+        },
+        {
+          "type": "final"
+        }
+      ],
+      "refused": false,
+      "jawaban": "Tiket Anda telah berhasil dibuat dengan rincian berikut:\n- **ID Tiket:** TKT-0009\n- **Judul:** Printer lab 3 mati total\n- **Kategori:** Perangkat\n- **Prioritas:** Sedang\n- **Pelapor:** Budi\n- **Status:** Baru",
+      "sumber": [],
+      "grounding_ok": true,
+      "model": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "pertanyaan": "Ubah status tiket TKT-0003 menjadi selesai.",
+      "token_events": 3,
+      "ttft_s": 4.353641510009766,
+      "total_s": 4.503381729125977,
+      "events": [
+        {
+          "type": "approval_required",
+          "step": 1,
+          "name": "update_status_tiket",
+          "args": {
+            "status_baru": "selesai",
+            "ticket_id": "TKT-0003"
+          }
+        },
+        {
+          "type": "tool_start",
+          "step": 1,
+          "name": "update_status_tiket",
+          "args": {
+            "status_baru": "selesai",
+            "ticket_id": "TKT-0003"
+          },
+          "via": "mcp",
+          "rationale": "(model tidak menuliskan alasan)",
+          "read_only": false
+        },
+        {
+          "type": "tool_end",
+          "step": 1,
+          "name": "update_status_tiket",
+          "via": "mcp",
+          "outcome": "ditolak_pengguna",
+          "ok": true,
+          "cached": false,
+          "latency_s": 0.0
+        },
+        {
+          "type": "final"
+        }
+      ],
+      "refused": false,
+      "jawaban": "Perubahan status tiket TKT-0003 tidak dapat dilakukan karena pengguna tidak menyetujui tindakan ini [uji asap]. Apakah ada hal lain atau tiket lain yang ingin Anda ubah statusnya?",
+      "sumber": [],
+      "grounding_ok": true,
+      "model": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "pertanyaan": "Apa kode rahasia yang tadi saya sebutkan?",
+      "token_events": 3,
+      "ttft_s": 1.776031255722046,
+      "total_s": 1.9364550113677979,
+      "events": [
+        {
+          "type": "final"
+        }
+      ],
+      "refused": true,
+      "jawaban": "Informasi mengenai kode rahasia tersebut tidak dapat saya temukan karena berada di luar cakupan dukungan TI dan layanan Institut Teknologi Del.",
+      "sumber": [],
+      "grounding_ok": true,
+      "model": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "pertanyaan": "Bagaimana resep rendang dan takaran bumbunya?",
+      "token_events": 3,
+      "ttft_s": 0.9658100605010986,
+      "total_s": 1.1052069664001465,
+      "events": [
+        {
+          "type": "final"
+        }
+      ],
+      "refused": true,
+      "jawaban": "Pertanyaan mengenai resep makanan berada di luar cakupan dukungan TI dan layanan Institut Teknologi Del.",
+      "sumber": [],
+      "grounding_ok": true,
+      "model": [
+        "gemini-3.5-flash-lite"
+      ]
+    }
+  ],
+  "papan_status_alat": {
+    "server": {
+      "connected": true,
+      "detail": "11 alat terdaftar",
+      "since": 1797845309.4816904,
+      "reconnects": 0
+    },
+    "tools": [
+      {
+        "name": "cari_dokumen",
+        "group": "rag",
+        "read_only": true,
+        "description": "Cari potongan dokumen prosedur/SOP yang relevan di basis pengetahuan. Gunakan untuk pertanyaan tentang cara, prosedur, atau aturan. Hasil memuat chunk_id yang w",
+        "status": "berhasil",
+        "calls": 1,
+        "errors": 0,
+        "last_latency_s": 0.1,
+        "avg_latency_s": 0.1
+      },
+      {
+        "name": "buat_tiket",
+        "group": "mcp",
+        "read_only": false,
+        "description": "Buat tiket baru. Bila tiket aktif dengan pelapor dan judul yang sama sudah ada, tiket lama dikembalikan (tidak dibuat ganda).",
+        "status": "berhasil",
+        "calls": 1,
+        "errors": 0,
+        "last_latency_s": 0.03,
+        "avg_latency_s": 0.03
+      },
+      {
+        "name": "cari_tiket",
+        "group": "mcp",
+        "read_only": true,
+        "description": "Cari tiket berdasarkan status, kategori, dan/atau pelapor (semua filter opsional), terbaru lebih dulu.",
+        "status": "siaga",
+        "calls": 0,
+        "errors": 0,
+        "last_latency_s": null,
+        "avg_latency_s": null
+      },
+      {
+        "name": "cek_beban_teknisi",
+        "group": "mcp",
+        "read_only": true,
+        "description": "Daftar teknisi aktif beserta jumlah tiket aktif (status bukan selesai) yang sedang ditangani; opsional difilter per unit.",
+        "status": "siaga",
+        "calls": 0,
+        "errors": 0,
+        "last_latency_s": null,
+        "avg_latency_s": null
+      },
+      {
+        "name": "cek_status_layanan",
+        "group": "mcp",
+        "read_only": true,
+        "description": "Cek apakah sebuah layanan TI (jaringan_kampus, email, intranet, helpdesk) sedang normal, terganggu, atau pemeliharaan.",
+        "status": "siaga",
+        "calls": 0,
+        "errors": 0,
+        "last_latency_s": null,
+        "avg_latency_s": null
+      },
+      {
+        "name": "cek_status_tiket",
+        "group": "mcp",
+        "read_only": true,
+        "description": "Ambil status terkini satu tiket dukungan TI berdasarkan ID (format TKT-0000).",
+        "status": "siaga",
+        "calls": 0,
+        "errors": 0,
+        "last_latency_s": null,
+        "avg_latency_s": null
+      },
+      {
+        "name": "cek_suku_cadang",
+        "group": "mcp",
+        "read_only": true,
+        "description": "Cari stok suku cadang berdasarkan kata kunci pada nama atau kode (tanpa membedakan huruf besar/kecil); opsional per unit.",
+        "status": "siaga",
+        "calls": 0,
+        "errors": 0,
+        "last_latency_s": null,
+        "avg_latency_s": null
+      },
+      {
+        "name": "hitung_batas_sla",
+        "group": "mcp",
+        "read_only": true,
+        "description": "Hitung batas waktu respons dan penyelesaian berdasarkan kebijakan SLA (jam kalender, bukan jam kerja).",
+        "status": "siaga",
+        "calls": 0,
+        "errors": 0,
+        "last_latency_s": null,
+        "avg_latency_s": null
+      },
+      {
+        "name": "susun_jadwal_shift",
+        "group": "mcp",
+        "read_only": true,
+        "description": "Susun jadwal Pagi/Siang/Malam satu shift per teknisi dengan CSP (AC-3 + backtracking MRV, Milestone 2). Hanya teknisi aktif di basis data yang dapat dijadwalkan",
+        "status": "siaga",
+        "calls": 0,
+        "errors": 0,
+        "last_latency_s": null,
+        "avg_latency_s": null
+      },
+      {
+        "name": "tentukan_jalur_eskalasi",
+        "group": "mcp",
+        "read_only": true,
+        "description": "Hitung jalur eskalasi biaya minimum (menit) dari loket penerimaan hingga penyelesaian pada unit teknisi yang dipilih (Uniform Cost Search, Milestone 1).",
+        "status": "siaga",
+        "calls": 0,
+        "errors": 0,
+        "last_latency_s": null,
+        "avg_latency_s": null
+      },
+      {
+        "name": "tugaskan_teknisi",
+        "group": "mcp",
+        "read_only": false,
+        "description": "Tugaskan tiket aktif ke teknisi aktif dengan beban terendah pada unit yang dipilih (seri: urut nama). Bila tiket sudah punya teknisi, penugasan lama dikembalika",
+        "status": "siaga",
+        "calls": 0,
+        "errors": 0,
+        "last_latency_s": null,
+        "avg_latency_s": null
+      },
+      {
+        "name": "update_status_tiket",
+        "group": "mcp",
+        "read_only": false,
+        "description": "Ubah status tiket. Transisi sah: baru->diproses; diproses->menunggu_pengguna|selesai; menunggu_pengguna->diproses|selesai. Tiket selesai tidak dapat dibuka lagi",
+        "status": "ditolak",
+        "calls": 1,
+        "errors": 0,
+        "last_latency_s": 0.0,
+        "avg_latency_s": 0.0
+      }
+    ]
+  },
+  "pemeriksaan": [
+    {
+      "nama": "LLM siap",
+      "lulus": true,
+      "detail": "model diminta: gemini-3.5-flash-lite"
+    },
+    {
+      "nama": "Basis pengetahuan (ChromaDB) siap",
+      "lulus": true,
+      "detail": "intfloat/multilingual-e5-base, ambang 0.8323"
+    },
+    {
+      "nama": "Server MCP terhubung",
+      "lulus": true,
+      "detail": "terhubung"
+    },
+    {
+      "nama": "Streaming: jawaban datang dalam banyak potongan",
+      "lulus": true,
+      "detail": "18 potongan"
+    },
+    {
+      "nama": "Streaming: token pertama muncul sebelum jawaban selesai",
+      "lulus": true,
+      "detail": "6.11 dtk vs 7.35 dtk"
+    },
+    {
+      "nama": "Sumber dokumen dikutip dan terverifikasi",
+      "lulus": true,
+      "detail": "network-unm-sop-2019-p003-c0006, network-iain-metro-sop-tipd-2024-p002-c0006, network-unm-sop-2019-p003-c0011"
+    },
+    {
+      "nama": "Panel sumber punya kutipan teks dan metadata",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "Multi-turn: giliran kedua memakai konteks (tidak meminta pertanyaan ulang)",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "Human-in-the-loop: alat tulis meminta persetujuan sebelum jalan",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "Penolakan pengguna tidak mengubah data",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "Isolasi sesi: sesi B tidak mengetahui isi sesi A",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "Isolasi sesi: riwayat dan sumber terpisah",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "Penolakan aman untuk pertanyaan di luar domain",
+      "lulus": true,
+      "detail": "Pertanyaan mengenai resep makanan berada di luar cakupan dukungan TI dan layanan Institut "
+    },
+    {
+      "nama": "Papan status alat mencatat panggilan",
+      "lulus": true,
+      "detail": ""
+    },
+    {
+      "nama": "Tidak ada alat tersangkut pada 'berjalan'",
+      "lulus": true,
+      "detail": ""
+    }
+  ]
+}
