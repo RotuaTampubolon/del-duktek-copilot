@@ -335,7 +335,14 @@ class ReActAgent:
                     latency = round(time.time() - t1, 3)
                     outcome = outcome_override or ("galat" if err else ("cache" if cached else "ok"))
                     st.steps.append(Step(step_no, "tool", thought, {"name": tc.name, "args": args, "via": via}, obs, err, cached))
-                    messages.append(Message("tool", name=tc.name, call_id=tc.id, response={"error": obs["error"]} if err else {"output": obs}))
+                    response = {"error": obs["error"]} if err else {"output": obs}
+                    if args != tc.args and outcome_override is None:
+                        # Pengguna menyunting argumen sebelum menyetujui. Riwayat model masih memuat panggilan ASLI, jadi tanpa catatan ini
+                        # model menulis jawaban dari argumen usulannya sendiri (S7: judul asli, bukan hasil sunting).
+                        response = {**response, "disunting_pengguna": True, "argumen_yang_dijalankan": args,
+                                    "pesan": "Pengguna menyunting argumen sebelum menyetujui. Alat dijalankan dengan 'argumen_yang_dijalankan', "
+                                             "BUKAN dengan argumen yang Anda usulkan. Gunakan nilai itu saat menjawab."}
+                    messages.append(Message("tool", name=tc.name, call_id=tc.id, response=response))
                     st.consec_errors = st.consec_errors + 1 if err else 0
                     yield AgentEvent("tool_end", {"step": step_no, "name": tc.name, "via": via, "outcome": outcome, "ok": not err,
                                                   "cached": cached, "latency_s": latency, "observation": obs})
