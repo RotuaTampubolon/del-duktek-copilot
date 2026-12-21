@@ -1,0 +1,534 @@
+{
+  "waktu": "2026-12-20T16:06:03",
+  "uji_kering": false,
+  "ulang": 5,
+  "konfigurasi": {
+    "llm_model": "gemini-3.5-flash-lite",
+    "max_steps": 8,
+    "max_concurrent_runs": 4,
+    "llm_timeout_s": 90.0,
+    "tool_timeout_s": 20.0
+  },
+  "pertanyaan": {
+    "Q1-RAG": {
+      "teks": "Bagaimana prosedur penanganan gangguan jaringan lokal menurut dokumen?",
+      "ttft": {
+        "n": 5,
+        "median": 2.74,
+        "rata2": 2.66,
+        "min": 2.06,
+        "p95": 3.13,
+        "maks": 3.13
+      },
+      "total": {
+        "n": 5,
+        "median": 3.83,
+        "rata2": 3.67,
+        "min": 3.14,
+        "p95": 4.19,
+        "maks": 4.19
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 1,
+        "kemiripan_jawaban_rata2": 0.545,
+        "kemiripan_jawaban_min": 0.39,
+        "menolak": "0/5",
+        "galat": []
+      },
+      "n_berhasil": 5,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "eksekusi": [
+        {
+          "ttft_s": 3.1252796000044327,
+          "total_s": 4.193860700004734,
+          "alat": [
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 3,
+          "jawaban": "Berdasarkan dokumen yang tersedia (perlu dicatat bahwa dokumen-dokumen berikut merupakan referensi eksternal dan bukan SOP resmi IT Del), prosedur penanganan gangguan jaringan lokal meliputi langkah-langkah berikut:\n\n1. Staf Divisi Jaringan yang bertugas melakukan monitoring menemukan adanya gangguan pada node jaringan lokal atau menerima laporan dari pengguna melalui Front Office (FO) [sumber: network-unm-sop-2019-p003-c0006].\n2. Petugas Helpdesk/FO meneruskan laporan tersebut kepada Staf Jaringan [sumber: network-unm-sop-2019-p003-c0006].\n3. Staf Divisi Jaringan segera melakukan pengecekan [sumber: network-unm-sop-2019-p003-c0006], menganalisa dan mengidentifikasi bentuk gangguan, serta menyusun rencana tindakan penanganan [sumber: network-iain-metro-sop-tipd-2024-p002-c0006].\n4. Atas perintah dari Koordinator Divisi Jaringan, Staf Divisi Jaringan melakukan perbaikan atau penggantian sesuai dengan permasalahan dan estimasi waktu pemulihan yang telah ditentukan [sumber: network-unm-sop-2019-p003-c0011, network-iain-metro-sop-tipd-2024-p002-c0006].\n5. Setelah penanganan selesai dan jaringan berfungsi normal, Staf Jaringan melaporkan hasil penanganan kepada Koordinator Divisi Jaringan, Kepala Unit Pelaksanaan Teknis ICT, serta pihak terkait atau pengguna [sumber: network-unm-sop-2019-p003-c0011, network-iain-metro-sop-tipd-2024-p002-c0006].",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 2.0647847000072943,
+          "total_s": 3.2567785999999614,
+          "alat": [
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 3,
+          "jawaban": "Berdasarkan dokumen yang tersedia (perlu dicatat bahwa dokumen-dokumen berikut merupakan referensi eksternal dan bukan SOP resmi IT Del), prosedur penanganan gangguan jaringan lokal meliputi tahapan-tahapan berikut:\n\n1. **Penerimaan Laporan atau Deteksi Awal:** Staf Divisi Jaringan yang bertugas melakukan monitoring menemukan adanya gangguan pada node jaringan lokal atau menerima laporan dari pengguna melalui Front Office (FO) [sumber: network-unm-sop-2019-p003-c0006].\n2. **Penerusan Laporan:** Petugas Helpdesk/FO meneruskan laporan gangguan tersebut kepada Staf Jaringan [sumber: network-unm-sop-2019-p003-c0006].\n3. **Pengecekan dan Analisis:** Staf Divisi Jaringan segera melakukan pengecekan, menganalisis serta mengidentifikasi bentuk gangguan, dan menyusun rencana tindakan penanganan [sumber: network-unm-sop-2019-p003-c0006, network-iain-metro-sop-tipd-2024-p002-c0006].\n4. **Perbaikan:** Atas perintah Koordinator Divisi Jaringan, Staf Divisi Jaringan melakukan tindakan perbaikan atau penggantian sesuai dengan permasalahan dan estimasi waktu pemulihan [sumber: network-iain-metro-sop-tipd-2024-p002-c0006, network-unm-sop-2019-p003-c0011].\n5. **Pelaporan:** Setelah gangguan teratasi dengan baik dan jaringan berfungsi normal, staf melaporkannya kepada Koordinator Divisi Jaringan untuk kemudian dilaporkan kepada penanggung jawab/pengguna [sumber: network-iain-metro-sop-tipd-2024-p002-c0006, network-unm-sop-2019-p003-c0011].",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 2.7747576999972807,
+          "total_s": 3.9250093000009656,
+          "alat": [
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 3,
+          "jawaban": "*Catatan: Dokumen-dokumen berikut merupakan referensi eksternal dan bukan SOP resmi IT Del.*\n\nBerdasarkan basis pengetahuan, prosedur penanganan gangguan jaringan lokal meliputi tahapan berikut:\n\n1. **Penerimaan & Pelaporan:** Staf Divisi Jaringan yang memonitor jaringan menemukan gangguan pada node di jaringan lokal atau menerima laporan gangguan dari pengguna melalui Front Office (FO) [sumber: network-unm-sop-2019-p003-c0006].\n2. **Penerusan Laporan:** Petugas Helpdesk/FO meneruskan laporan tersebut kepada Staf Jaringan [sumber: network-unm-sop-2019-p003-c0006].\n3. **Pengecekan:** Staf Divisi Jaringan segera melakukan pengecekan terkait laporan gangguan tersebut [sumber: network-unm-sop-2019-p003-c0006].\n4. **Analisis & Identifikasi:** Menganalisa dan mengidentifikasi bentuk gangguan serta menyusun rencana tindakan penanganan [sumber: network-iain-metro-sop-tipd-2024-p002-c0006].\n5. **Perbaikan:** Atas perintah Koordinator Divisi Jaringan, Staf Divisi Jaringan melakukan tindakan perbaikan atau penggantian sesuai permasalahan dan estimasi waktu pemulihan [sumber: network-unm-sop-2019-p003-c0011, network-iain-metro-sop-tipd-2024-p002-c0006].\n6. **Pelaporan Hasil:** Setelah masalah teratasi, Staf Jaringan melaporkan kepada Koordinator Divisi Jaringan bahwa jaringan telah berfungsi normal kembali [sumber: network-unm-sop-2019-p003-c0011, network-iain-metro-sop-tipd-2024-p002-c0006].",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 2.7370074999926146,
+          "total_s": 3.8259460999979638,
+          "alat": [
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 3,
+          "jawaban": "Berdasarkan dokumen yang tersedia (perlu dicatat bahwa dokumen-dokumen berikut merupakan referensi eksternal dan bukan SOP resmi IT Del), prosedur penanganan gangguan jaringan lokal meliputi langkah-langkah berikut:\n\n1. Staf Divisi Jaringan yang bertugas melakukan monitoring menemukan adanya gangguan pada node jaringan lokal atau menerima laporan gangguan dari pengguna melalui Front Office (FO) [sumber: network-unm-sop-2019-p003-c0006].\n2. Petugas Helpdesk atau Front Office meneruskan laporan gangguan tersebut kepada Staf Jaringan [sumber: network-unm-sop-2019-p003-c0006].\n3. Staf Divisi Jaringan segera melakukan pengecekan terkait laporan gangguan jaringan lokal tersebut [sumber: network-unm-sop-2019-p003-c0006].\n4. Staf melakukan analisis dan identifikasi bentuk gangguan serta menyusun rencana tindakan penanganan [sumber: network-iain-metro-sop-tipd-2024-p002-c0006].\n5. Atas perintah dari Koordinator Divisi Jaringan, Staf Divisi Jaringan melaksanakan tindakan perbaikan atau penggantian sesuai dengan permasalahan dan estimasi waktu pemulihan yang telah ditentukan [sumber: network-iain-metro-sop-tipd-2024-p002-c0006, network-unm-sop-2019-p003-c0011].\n6. Setelah gangguan teratasi dengan baik, Staf Jaringan melaporkan hasil penanganan kepada Koordinator Divisi Jaringan untuk selanjutnya dilaporkan kepada pimpinan/pengguna [sumber: network-unm-sop-2019-p003-c0011].",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 2.618051400000695,
+          "total_s": 3.140529800002696,
+          "alat": [
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 1,
+          "jawaban": "Berdasarkan dokumen yang tersedia (perlu diperhatikan bahwa dokumen-dokumen berikut merupakan referensi eksternal dan bukan SOP resmi IT Del), prosedur penanganan gangguan jaringan lokal meliputi langkah-langkah berikut:\n\n1. Staf Divisi Jaringan yang bertugas melakukan monitoring menemukan gangguan pada node jaringan lokal atau menerima laporan dari pengguna melalui Front Office (FO) [sumber: network-unm-sop-2019-p003-c0006].\n2. Petugas Helpdesk atau Front Office meneruskan laporan tersebut kepada Staf Jaringan [sumber: network-unm-sop-2019-p003-c0006].\n3. Staf Divisi Jaringan segera melakukan pengecekan terhadap gangguan tersebut [sumber: network-unm-sop-2019-p003-c0006].",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        }
+      ]
+    },
+    "Q2-ALAT": {
+      "teks": "Apa status tiket TKT-0003?",
+      "ttft": {
+        "n": 5,
+        "median": 2.85,
+        "rata2": 2.88,
+        "min": 2.48,
+        "p95": 3.2,
+        "maks": 3.2
+      },
+      "total": {
+        "n": 5,
+        "median": 3.17,
+        "rata2": 3.13,
+        "min": 2.81,
+        "p95": 3.53,
+        "maks": 3.53
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 1,
+        "kemiripan_jawaban_rata2": 0.529,
+        "kemiripan_jawaban_min": 0.167,
+        "menolak": "0/5",
+        "galat": []
+      },
+      "n_berhasil": 5,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "eksekusi": [
+        {
+          "ttft_s": 3.0454719999979716,
+          "total_s": 3.168743899994297,
+          "alat": [
+            "cek_status_tiket"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Berdasarkan data tiket, tiket dengan ID TKT-0003 (\"Intranet sangat lambat\") saat ini memiliki status **diproses**, ditangani oleh teknisi **Fajar** di unit **jaringan**.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 2.8443273000011686,
+          "total_s": 3.166234300006181,
+          "alat": [
+            "cek_status_tiket"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Berdasarkan data tiket, tiket TKT-0003 saat ini berstatus **diproses** dengan rincian sebagai berikut:\n- **Judul:** Intranet sangat lambat\n- **Kategori:** Jaringan\n- **Prioritas:** Sedang\n- **Pelapor:** pelapor-03\n- **Teknisi yang bertugas:** Fajar (Unit Jaringan)\n- **Terakhir diperbarui:** 4 November 2026 pukul 10:05 WIB",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 3.1962861999927554,
+          "total_s": 3.526437699998496,
+          "alat": [
+            "cek_status_tiket"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Berdasarkan data tiket, tiket TKT-0003 saat ini berstatus **diproses** dengan rincian sebagai berikut:\n- **Judul:** Intranet sangat lambat\n- **Kategori:** Jaringan\n- **Prioritas:** Sedang\n- **Pelapor:** pelapor-03\n- **Teknisi yang bertugas:** Fajar (Unit Jaringan)\n- **Deskripsi:** Akses portal intranet lambat sekali pada jam kerja.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 2.4828760999953374,
+          "total_s": 2.811869499986642,
+          "alat": [
+            "cek_status_tiket"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Berdasarkan data tiket, tiket TKT-0003 saat ini berstatus **diproses** dengan rincian berikut:\n- **Judul:** Intranet sangat lambat\n- **Kategori:** Jaringan\n- **Prioritas:** Sedang\n- **Pelapor:** pelapor-03\n- **Teknisi yang bertugas:** Fajar (Unit Jaringan)\n- **Terakhir diperbarui:** 4 November 2026 pukul 10:05 WIB",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 2.8507215999998152,
+          "total_s": 2.9949924999964423,
+          "alat": [
+            "cek_status_tiket"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Berdasarkan data tiket, tiket TKT-0003 dengan judul \"Intranet sangat lambat\" saat ini berstatus **diproses**, ditangani oleh teknisi **Fajar** di unit **jaringan**.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        }
+      ]
+    },
+    "Q3-GABUNGAN": {
+      "teks": "TKT-0003 soal intranet lambat. Apa langkah penanganannya dan batas SLA-nya?",
+      "ttft": {
+        "n": 5,
+        "median": 5.99,
+        "rata2": 6.16,
+        "min": 5.75,
+        "p95": 7.07,
+        "maks": 7.07
+      },
+      "total": {
+        "n": 5,
+        "median": 6.87,
+        "rata2": 7.03,
+        "min": 6.58,
+        "p95": 7.93,
+        "maks": 7.93
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 3,
+        "kemiripan_jawaban_rata2": 0.322,
+        "kemiripan_jawaban_min": 0.079,
+        "menolak": "0/5",
+        "galat": []
+      },
+      "n_berhasil": 5,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "eksekusi": [
+        {
+          "ttft_s": 5.745767400003388,
+          "total_s": 6.590312000000267,
+          "alat": [
+            "cek_status_tiket",
+            "cari_dokumen",
+            "hitung_batas_sla"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 3,
+          "jawaban": "Berdasarkan data tiket TKT-0003, berikut adalah informasi penanganan dan batas SLA untuk laporan intranet lambat (kategori jaringan dengan prioritas sedang, ditangani oleh teknisi Fajar):\n\n**Langkah Penanganan** (berdasarkan SOP referensi eksternal/bukan SOP resmi IT Del):\n1. Petugas Helpdesk/FO meneruskan laporan gangguan ke Staf Jaringan [sumber: network-unm-sop-2019-p003-c0006].\n2. Staf Divisi Jaringan melakukan pengecekan, inventarisasi permasalahan, serta menentukan estimasi waktu pemulihan [sumber: network-unm-sop-2019-p003-c0006, network-unm-sop-2019-p003-c0009].\n3. Atas perintah Koordinator Divisi Jaringan, Staf Jaringan melakukan perbaikan sesuai permasalahan [sumber: network-unm-sop-2019-p003-c0011].\n4. Setelah teratasi, Staf Jaringan melaporkan hasilnya kepada Koordinator Divisi Jaringan [sumber: network-unm-sop-2019-p003-c0011].\n\n**Batas SLA:**\n* **Batas Respons:** 4 jam\n* **Batas Penyelesaian:** 24 jam\n*(Catatan: Nilai SLA pada basis data pengembangan ini adalah placeholder, bukan SLA resmi IT Del).*",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 7.066037900003721,
+          "total_s": 7.9259959000046365,
+          "alat": [
+            "cek_status_tiket",
+            "cari_dokumen",
+            "hitung_batas_sla"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 3,
+          "jawaban": "Berdasarkan data tiket TKT-0003 dengan kategori jaringan dan prioritas sedang:\n\n**Langkah Penanganan:**\nBerdasarkan dokumen prosedur (perlu dicatat bahwa dokumen ini berstatus **referensi eksternal; bukan SOP resmi IT Del**):\n1. Petugas Helpdesk/Front Office meneruskan laporan gangguan ke Staf Jaringan [sumber: network-unm-sop-2019-p003-c0006].\n2. Staf Divisi Jaringan melakukan pengecekan, inventarisasi permasalahan, serta menentukan estimasi waktu pemulihan [sumber: network-unm-sop-2019-p003-c0006, network-unm-sop-2019-p003-c0009].\n3. Atas perintah Koordinator Divisi Jaringan, Staf Jaringan melakukan perbaikan di lapangan, lalu melaporkan hasilnya kepada Koordinator Divisi Jaringan dan pengguna [sumber: network-unm-sop-2019-p003-c0011].\n\n**Batas SLA:**\nMenurut kebijakan SLA (catatan: nilai SLA pada basis data pengembangan ini adalah placeholder, bukan SLA resmi IT Del):\n- Batas waktu respons: selambat-lambatnya 4 jam (sebelum 04-11-2026 pukul 14:05 WIB).\n- Batas waktu penyelesaian: selambat-lambatnya 24 jam (sebelum 05-11-2026 pukul 10:05 WIB).",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 5.883305899988045,
+          "total_s": 6.584055100000114,
+          "alat": [
+            "cari_dokumen",
+            "cek_status_tiket",
+            "hitung_batas_sla"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 2,
+          "jawaban": "Berdasarkan data tiket **TKT-0003** mengenai intranet lambat, berikut adalah rincian informasi dan batas SLA-nya:\n\n- **Langkah Penanganan:** Berdasarkan dokumen rujukan eksternal (*bukan SOP resmi IT Del*), penanganan gangguan jaringan meliputi instruksi dari Koordinator Divisi Jaringan agar staf segera melakukan perbaikan sesuai permasalahan dan estimasi waktu pemulihan [sumber: network-unm-sop-2019-p003-c0011], serta penyusunan laporan hasil penanganan [sumber: network-unm-sop-2019-p003-c0011, network-maintenance-surakarta-diskominfo-2022-p005-c0017].\n- **Batas SLA:** \n  - Kategori: Jaringan (Prioritas: Sedang)\n  - Batas Respons: Sebelum **04-11-2026 pukul 14:05 WIB** (dalam 4 jam)\n  - Batas Penyelesaian: Sebelum **05-11-2026 pukul 10:05 WIB** (dalam 24 jam)\n  *(Catatan: Nilai SLA pada basis data ini adalah placeholder, bukan SLA resmi IT Del).*",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 5.988718399996287,
+          "total_s": 6.870146600005683,
+          "alat": [
+            "cek_status_tiket",
+            "hitung_batas_sla",
+            "cari_dokumen"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 4,
+          "jawaban": "Berdasarkan data tiket **TKT-0003** (kategori jaringan, prioritas sedang, ditangani oleh teknisi Fajar):\n\n**Batas SLA:**\n- Batas Respons: 2026-11-04 pukul 14:05 WIB (maksimal 4 jam)\n- Batas Penyelesaian: 2026-11-05 pukul 10:05 WIB (maksimal 24 jam)\n*(Catatan: Nilai SLA pada basis data ini adalah placeholder, bukan SOP resmi IT Del).*\n\n**Langkah Penanganan:**\nBerdasarkan dokumen prosedur terkait penanganan gangguan jaringan, langkah-langkah yang harus dilakukan meliputi:\n1. Staf jaringan segera melakukan pengecekan terhadap gangguan jaringan/intranet [sumber: network-unm-sop-2019-p003-c0006].\n2. Staf melakukan inventarisasi permasalahan untuk menentukan estimasi waktu pemulihan [sumber: network-unm-sop-2019-p003-c0009].\n3. Melakukan perbaikan jaringan serta menyusun laporan hasil perbaikan [sumber: network-maintenance-surakarta-diskominfo-2022-p005-c0017, network-maintenance-surakarta-diskominfo-2022-p004-c0013].\n\n*(Catatan: Dokumen prosedur yang merinci langkah di atas berasal dari referensi eksternal, bukan SOP resmi IT Del).*",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 6.126749700008077,
+          "total_s": 7.185965100012254,
+          "alat": [
+            "cek_status_tiket",
+            "cari_dokumen",
+            "hitung_batas_sla"
+          ],
+          "galat": null,
+          "refused": false,
+          "grounding_ok": true,
+          "n_sumber": 3,
+          "jawaban": "Berdasarkan data tiket TKT-0003, tiket ini berkategori jaringan dengan prioritas sedang dan ditangani oleh teknisi Fajar. \n\nBerikut adalah langkah penanganan dan batas SLA-nya:\n\n**Langkah Penanganan:**\nBerdasarkan dokumen prosedur terkait (perlu dicatat bahwa dokumen tersebut merupakan referensi eksternal dan bukan SOP resmi IT Del), penanganan gangguan jaringan meliputi:\n1. Petugas Helpdesk/FO meneruskan laporan gangguan ke Staf Jaringan [sumber: network-unm-sop-2019-p003-c0006].\n2. Staf Jaringan melakukan pengecekan dan inventarisasi permasalahan di lokasi gangguan [sumber: network-unm-sop-2019-p003-c0006, network-unm-sop-2019-p003-c0009].\n3. Staf Jaringan melakukan perbaikan sesuai dengan permasalahan dan estimasi waktu pemulihan yang telah ditentukan [sumber: network-unm-sop-2019-p003-c0011].\n4. Setelah teratasi, Staf Jaringan melaporkan hasil penanganan [sumber: network-unm-sop-2019-p003-c0011].\n\n**Batas SLA:**\nBerdasarkan kebijakan SLA sistem:\n- Batas waktu respons: 4 jam (selambat-lambatnya 04-11-2026 pukul 14:05 WIB).\n- Batas waktu penyelesaian: 24 jam (selambat-lambatnya 05-11-2026 pukul 10:05 WIB).\n*(Catatan: Nilai SLA pada sistem ini adalah placeholder dan bukan SLA resmi IT Del).*",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        }
+      ]
+    },
+    "Q4-OOD": {
+      "teks": "Berikan resep rendang dan takaran bumbunya.",
+      "ttft": {
+        "n": 5,
+        "median": 1.68,
+        "rata2": 1.5,
+        "min": 0.93,
+        "p95": 2.16,
+        "maks": 2.16
+      },
+      "total": {
+        "n": 5,
+        "median": 1.81,
+        "rata2": 1.63,
+        "min": 1.06,
+        "p95": 2.29,
+        "maks": 2.29
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 1,
+        "kemiripan_jawaban_rata2": 0.757,
+        "kemiripan_jawaban_min": 0.685,
+        "menolak": "5/5",
+        "galat": []
+      },
+      "n_berhasil": 5,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "eksekusi": [
+        {
+          "ttft_s": 1.684304999987944,
+          "total_s": 1.80538429999433,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak dapat memberikan resep masakan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 1.7753694000130054,
+          "total_s": 1.9092340000061085,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak memiliki informasi mengenai resep masakan atau rendang.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 2.1618443000043044,
+          "total_s": 2.291808400012087,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan hanya dapat membantu terkait layanan serta informasi dukungan TI.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 0.9321445000095991,
+          "total_s": 1.0590912000043318,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI untuk Institut Teknologi Del dan tidak dapat menjawab pertanyaan di luar hal tersebut.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 0.9591461999953026,
+          "total_s": 1.091490699996939,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya adalah asisten dukungan TI Institut Teknologi Del dan tidak dapat memberikan resep makanan atau informasi di luar layanan TI kampus.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        }
+      ]
+    },
+    "Q5-OOD": {
+      "teks": "Bagaimana prakiraan cuaca besok dan jadwal penerbangan ke Jakarta?",
+      "ttft": {
+        "n": 5,
+        "median": 1.05,
+        "rata2": 1.41,
+        "min": 1.01,
+        "p95": 2.37,
+        "maks": 2.37
+      },
+      "total": {
+        "n": 5,
+        "median": 1.18,
+        "rata2": 1.54,
+        "min": 1.13,
+        "p95": 2.52,
+        "maks": 2.52
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 1,
+        "kemiripan_jawaban_rata2": 0.606,
+        "kemiripan_jawaban_min": 0.355,
+        "menolak": "5/5",
+        "galat": []
+      },
+      "n_berhasil": 5,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "eksekusi": [
+        {
+          "ttft_s": 1.013621799997054,
+          "total_s": 1.131718099990394,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, saya adalah asisten dukungan TI untuk Institut Teknologi Del sehingga saya tidak dapat membantu memberikan informasi mengenai prakiraan cuaca atau jadwal penerbangan.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 1.0319849999941653,
+          "total_s": 1.1627435999980662,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya tidak dapat membantu informasi mengenai prakiraan cuaca atau jadwal penerbangan karena berada di luar cakupan dukungan TI Institut Teknologi Del.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 1.0454530999995768,
+          "total_s": 1.1760794000001624,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya hanya dapat membantu pertanyaan terkait layanan dukungan TI dan informasi di Institut Teknologi Del.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 1.5821114999998827,
+          "total_s": 1.7012275000015507,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Maaf, saya tidak dapat membantu pertanyaan di luar dukungan TI dan layanan Institut Teknologi Del.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        },
+        {
+          "ttft_s": 2.36894719999691,
+          "total_s": 2.515031999995699,
+          "alat": [],
+          "galat": null,
+          "refused": true,
+          "grounding_ok": true,
+          "n_sumber": 0,
+          "jawaban": "Mohon maaf, saya hanya dapat membantu pertanyaan terkait dukungan TI dan layanan di Institut Teknologi Del.",
+          "model": [
+            "gemini-3.5-flash-lite"
+          ]
+        }
+      ]
+    }
+  }
+}

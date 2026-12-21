@@ -1,0 +1,128 @@
+{
+  "waktu": "2026-12-20T16:30:05",
+  "uji_kering": false,
+  "ulang": 0,
+  "konfigurasi": {
+    "llm_model": "gemini-3.5-flash-lite",
+    "max_steps": 8,
+    "max_concurrent_runs": 4,
+    "llm_timeout_s": 90.0,
+    "tool_timeout_s": 20.0
+  },
+  "pertanyaan": {
+    "Q1-RAG": {
+      "teks": "Bagaimana prosedur penanganan gangguan jaringan lokal menurut dokumen?",
+      "ttft": {
+        "n": 0
+      },
+      "total": {
+        "n": 0
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 0,
+        "kemiripan_jawaban_rata2": null,
+        "kemiripan_jawaban_min": null,
+        "menolak": "0/0",
+        "galat": []
+      },
+      "n_berhasil": 0,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "eksekusi": []
+    },
+    "Q2-ALAT": {
+      "teks": "Apa status tiket TKT-0003?",
+      "ttft": {
+        "n": 0
+      },
+      "total": {
+        "n": 0
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 0,
+        "kemiripan_jawaban_rata2": null,
+        "kemiripan_jawaban_min": null,
+        "menolak": "0/0",
+        "galat": []
+      },
+      "n_berhasil": 0,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "eksekusi": []
+    },
+    "Q3-GABUNGAN": {
+      "teks": "TKT-0003 soal intranet lambat. Apa langkah penanganannya dan batas SLA-nya?",
+      "ttft": {
+        "n": 0
+      },
+      "total": {
+        "n": 0
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 0,
+        "kemiripan_jawaban_rata2": null,
+        "kemiripan_jawaban_min": null,
+        "menolak": "0/0",
+        "galat": []
+      },
+      "n_berhasil": 0,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "eksekusi": []
+    },
+    "Q4-OOD": {
+      "teks": "Berikan resep rendang dan takaran bumbunya.",
+      "ttft": {
+        "n": 0
+      },
+      "total": {
+        "n": 0
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 0,
+        "kemiripan_jawaban_rata2": null,
+        "kemiripan_jawaban_min": null,
+        "menolak": "0/0",
+        "galat": []
+      },
+      "n_berhasil": 0,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "eksekusi": []
+    },
+    "Q5-OOD": {
+      "teks": "Bagaimana prakiraan cuaca besok dan jadwal penerbangan ke Jakarta?",
+      "ttft": {
+        "n": 0
+      },
+      "total": {
+        "n": 0
+      },
+      "variasi": {
+        "urutan_alat_berbeda": 0,
+        "kemiripan_jawaban_rata2": null,
+        "kemiripan_jawaban_min": null,
+        "menolak": "0/0",
+        "galat": []
+      },
+      "n_berhasil": 0,
+      "n_gagal": 0,
+      "jenis_galat": [],
+      "eksekusi": []
+    }
+  },
+  "beban_serentak": {
+    "sesi": 4,
+    "waktu_dinding_s": 3.47,
+    "total": {
+      "n": 4,
+      "median": 3.27,
+      "rata2": 3.31,
+      "min": 3.24,
+      "p95": 3.47,
+      "maks": 3.47
+    },
+    "galat": [],
+    "selesai": 4
+  }
+}
