@@ -53,21 +53,21 @@ Aturan umum: klik **Sesi baru** sebelum tiap skenario (kecuali S4 dan lanjutan y
 
 ### S1. RAG dengan sitasi
 - **Tujuan:** jawaban dari dokumen, mengalir bertahap, sitasi dapat diklik, Jejak agen terbuka.
-- **Input:** `[ISI: salin pertanyaan dari s01a.png]`
+- **Input:** `[Bagaimana prosedur penanganan gangguan jaringan lokal menurut dokumen?]`
 - **Aktual:** jawaban mengalir bertahap; klik `[n]` membuka kutipan di tab Sumber; accordion Jejak tersedia; tidak ada Traceback. Footer: 4,7 dtk, 3 sumber, "sitasi terverifikasi". Kemiripan 0,8681 / 0,8425 / 0,8408; penanda referensi eksternal dan peringatan "Dekat ambang" tampil.
 - **Status:** Lulus. **Bukti:** `s01a.png`, `s01b.png`.
 - **Analisis:** kutipan di tab Sumber memuat sisa ekstraksi PDF (contoh "Laporan Gangguan ? hari"); hasil alat di Jejak berupa JSON mentah. Waktu token pertama tidak diukur.
 
 ### S2. Alat MCP tunggal
-- **Input:** `[ISI: salin dari s02.png]`
+- **Input:** `[Apakah layanan email sedang normal?]`
 - **Aktual:** `cek_status_layanan` dengan `{layanan: email}` mengembalikan normal; `cari_dokumen` tidak dipanggil; 3,2 dtk.
 - **Status:** Lulus. **Bukti:** `s02.png`.
 - **Analisis:** jawaban menyebut kondisi "saat ini", padahal data terakhir diperbarui 2026-11-06 dan waktu pembaruan tidak disebut.
 
 ### S3. Gabungan tiga alat
-- **Input:** `[ISI: salin dari s03a.png]`
+- **Input:** `[Tiket TKT-0003 saya soal intranet lambat. Apa status tiketnya sekarang, apa prosedur penanganan gangguan jaringan menurut dokumen, dan kapan batas SLA penyelesaiannya?]`
 - **Aktual:** percobaan 1 sampai 3 gagal; log terminal menunjukkan tiga kali `chat gagal [llm_unavailable]` (galat 503 UNAVAILABLE dari Gemini, "currently experiencing high demand"). Tiga alat berhasil dijalankan, yang gagal adalah penyusunan jawaban. Aplikasi tetap hidup dengan pesan ramah. Percobaan berikutnya (lewat tombol **Ulangi jawaban**) lulus: status diproses, teknisi Fajar, prioritas sedang, SLA 4 Nov 14:05 / 5 Nov 10:05 cocok dengan hasil alat, catatan SLA placeholder disebut; 6,1 dtk, 3 langkah.
-- **Status:** Lulus setelah pemulihan. **Bukti:** `s03a.png` (berhasil), `s03b.png` `[KONFIRMASI: isi s03b]`.
+- **Status:** Lulus setelah pemulihan. **Bukti:** `s03a.png` (berhasil), `s03b.png` `[Status diproses, kategori jaringan, prioritas sedang, teknisi Fajar]`.
 - **Analisis:** tidak ada model cadangan saat 503. Badge giliran di Jejak tersangkut "berjalan" setelah galat. Belum diperiksa: apakah langkah "membuat laporan pemeliharaan" ada di kutipan sumber [1].
 
 ### S4. Multi-turn
@@ -77,19 +77,19 @@ Aturan umum: klik **Sesi baru** sebelum tiap skenario (kecuali S4 dan lanjutan y
 - **Analisis:** jawaban dari riwayat bisa basi bila data berubah di antara giliran; jarak antar gelembung chat lebar.
 
 ### S5. Di luar domain
-- **Input:** `[ISI: salin dari s05.png]`
+- **Input:** `[Bagaimana prakiraan cuaca besok dan jadwal penerbangan Silangit–Jakarta?]`
 - **Aktual:** penolakan sopan, 0 langkah, tab Sumber menyatakan tidak ada sumber; **33,5 dtk**.
 - **Status:** Lulus fungsional. **Bukti:** `s05.png`.
 - **Analisis:** pembanding tim untuk kasus serupa sekitar 1 sampai 2 dtk; penyebab keterlambatan **belum terbukti** (dugaan: Gemini padat). `[TIDAK_DITEMUKAN]` tidak terlihat saat jawaban mengalir. Footer menulis "ditolak: di luar basis pengetahuan" padahal retrieval tidak dijalankan (penolakan langsung oleh model).
 
 ### S6. Topik TI di luar korpus (jalur gerbang)
-- **Input:** `[ISI: salin dari s06.png]`
+- **Input:** `[Bagaimana prosedur reset kata sandi akun Active Directory?]`
 - **Aktual:** dua kali `cari_dokumen` (kueri "reset kata sandi akun Active Directory" 0,8148; "ganti password domain AD" 0,8155), keduanya di bawah ambang 0,8323; 4,6 dtk; footer akurat.
 - **Status:** Lulus. **Bukti:** `s06.png`.
 - **Analisis:** margin ke ambang hanya sekitar 0,017. "Alasan pemilihan alat" kosong ("model tidak menuliskan alasan").
 
 ### S7. Buat tiket dengan sunting argumen
-- **Input:** `[ISI: salin dari s07a.png]`, lalu judul di panel disunting menjadi `Wi-Fi gedung 7 mati total (disunting Adryan)`.
+- **Input:** `[Tolong buatkan tiket: Wi-Fi gedung 7 mati total sejak pagi, kategori jaringan, prioritas tinggi, pelapor pelapor-09.]`, lalu judul di panel disunting menjadi `Wi-Fi gedung 7 mati total (disunting Adryan)`.
 - **Aktual:** panel persetujuan muncul sebelum alat jalan; Status sistem menunjukkan `buat_tiket` "menunggu persetujuan" dengan 0 panggilan; argumen sunting yang dieksekusi; tiket **TKT-0010** dibuat (`dibuat: true`, `duplikat: false`). Pengecekan ulang menunjukkan judul di database memuat "(disunting Adryan)".
 - **Status:** Lulus dengan temuan. **Bukti:** `s07a.png`, `s07-status.png`, `s07b.png`, `s07c.png`.
 - **Temuan:** jawaban chat tepat setelah persetujuan menulis judul **asli** tanpa sunting, sedangkan database menyimpan judul hasil sunting. Pengguna yang hanya membaca chat melihat data yang berbeda dari yang tersimpan. **Dugaan** (belum diperiksa di kode): hasil alat tidak mengembalikan judul sehingga model menulis ulang dari argumen aslinya. Jejak menulis "disetujui" tanpa membedakan persetujuan dengan sunting. Waktu 121,7 dtk memuat waktu tunggu manusia dan bukan latensi. Panel tidak punya hitung mundur untuk batas 120 dtk.
@@ -136,21 +136,6 @@ Aturan umum: klik **Sesi baru** sebelum tiap skenario (kecuali S4 dan lanjutan y
 - Pemeriksa sitasi menangkap jawaban yang mengaku berdasarkan dokumen tanpa pemanggilan pencarian (10C-2).
 - Input kosong ditangani dengan peringatan ramah; aplikasi tidak pernah jatuh selama pengujian.
 - Jawaban untuk topik di luar korpus jujur membedakan referensi eksternal dari SOP resmi (10B).
-
-**Masalah dan usulan (untuk tim, bukan perubahan kode saya)**
-1. Jawaban setelah persetujuan dengan sunting tidak mencerminkan argumen yang dieksekusi (S7). Usulan: kembalikan argumen akhir atau judul ke model sebagai bagian hasil alat.
-2. Jawaban penolakan salah menyebut pelaku dan menambah klaim yang tidak ada di data (S8). Usulan: sertakan di hasil alat penolakan siapa yang menolak.
-3. Label "sitasi terverifikasi" hanya memeriksa bahwa ID chunk memang hasil pencarian, bukan kesetiaan isi kalimat. Usulan: ubah label atau tambahkan pemeriksa isi.
-4. Label footer "ditolak: di luar basis pengetahuan" muncul pada penolakan langsung oleh model dan koreksi sitasi (S5, 10B, 10C-2), padahal gerbang retrieval tidak dijalankan.
-5. Input di atas 2000 karakter dipotong tanpa peringatan (10B).
-6. "Alasan pemilihan alat" sering kosong atau berisi token acak, karena bergantung pada kepatuhan model (S3, S6, 9C).
-7. Badge "berjalan" tersangkut setelah galat atau Hentikan (S3, 9A).
-8. Satu model tanpa cadangan: galat 503 menggagalkan giliran (S3). Latensi total sangat bervariasi untuk pekerjaan serupa (3,2 sampai 14,1 dtk untuk satu alat; 33,5 dtk di S5).
-9. Margin skor ke ambang tipis, dan kueri gabungan mudah jatuh di bawah ambang (S6, 9A).
-10. Tampilan: kutipan sumber berantakan akibat ekstraksi PDF; hasil Jejak berupa JSON mentah; tidak ada hitung mundur pada panel persetujuan; panel menyempitkan area chat; garis merah ejaan pada kotak JSON; contoh pertanyaan dari UI lama tidak ada di UI baru; placeholder terpotong di layar sempit.
-11. Jawaban dari riwayat atau data tanpa tanggal pembaruan bisa menyesatkan (S2, S4).
-
----
 
 ## 5. Batas bukti
 
