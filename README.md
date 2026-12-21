@@ -160,7 +160,7 @@ Rancangan dan pemetaan rubrik: [`docs/m4/arsitektur-agen.md`](docs/m4/arsitektur
 ## Pengujian dan Hasil Ukur
  
 ```bash
-uv run pytest -q                 # 276 tes
+uv run pytest -q                 # 278 tes
 uv run pytest tests/app -q       # hanya dasbor
 ```
  
