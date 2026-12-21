@@ -200,6 +200,24 @@ def test_edited_arguments_are_what_actually_runs(tmp_db):
     assert next(e for e in events if e.type == "tool_start").data["args"]["prioritas"] == "kritis"
 
 
+def test_model_is_told_which_arguments_ran_when_the_user_edited_them(tmp_db):
+    edited = {**NEW_TICKET, "judul": "Judul hasil sunting pengguna"}
+    seen: list = []
+
+    def final(history):
+        seen.append(history[-1])
+        return LLMTurn(text="Selesai.")
+    turns = [T(("buat_tiket", NEW_TICKET)), final]
+    with_agent(turns, lambda a, l: collect(a, "buat", approver=approver_of(ApprovalDecision("edit", args=edited), [])))
+    resp = seen[0].response
+    assert resp["disunting_pengguna"] is True and resp["argumen_yang_dijalankan"]["judul"] == "Judul hasil sunting pengguna"
+    assert resp["output"]["dibuat"] is True
+
+    seen.clear()                                             # disetujui apa adanya: tidak ada catatan sunting
+    with_agent([T(("buat_tiket", NEW_TICKET)), final], lambda a, l: collect(a, "buat", approver=approver_of(ApprovalDecision("approve"), [])))
+    assert "disunting_pengguna" not in seen[0].response
+
+
 def test_read_only_tools_never_ask_for_approval(tmp_db):
     log: list = []
     turns = [T(("cek_status_tiket", {"ticket_id": "TKT-0003"}), ("cari_dokumen", {"kueri": "gangguan jaringan"})),
