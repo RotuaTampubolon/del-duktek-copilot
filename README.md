@@ -38,7 +38,7 @@ Institut Teknologi Del, Semester Gasal 2026/2027 (Kelompok Grup02).
 | **M2** | Constraint solver | CSP untuk jadwal shift; AC-3, backtracking, heuristik MRV; analisis sensitivitas | Selesai |
 | **M3** | Basis pengetahuan | Preprocessing dan 114 chunk; evaluasi embedding; ChromaDB persisten; benchmark Recall@k, MRR, nDCG, kalibrasi ambang | Selesai (PR #1) |
 | **M4** | Agen enterprise | Agen ReAct, server FastMCP dengan 11 alat, retrieval hibrida, sitasi terverifikasi; 15 skenario × 5 run pada Gemini asli | Selesai |
-| **M5** | Dasbor web | Antarmuka Gradio: streaming, sumber, jejak agen, status MCP, persetujuan manusia; pengujian ketahanan dan pengukuran | Dasbor dan pengujian selesai; bukti skenario manual dan video demo menyusul |
+| **M5** | Dasbor web | Antarmuka Gradio: streaming, sumber, jejak agen, status MCP, persetujuan manusia; pengujian ketahanan dan pengukuran | Selesai (dasbor, pengujian, 10 skenario manual pada tampilan baru, video demo) |
  
 ## Arsitektur
  
@@ -269,7 +269,7 @@ del-duktek-copilot/
   banyak pengguna atau tingkat berbayar.
  
 Rencana lanjutan: pelindung injeksi prompt, uji pada perangkat ponsel sungguhan,
-(memisahkan set kalibrasi dan uji), OCR dokumen kosong, dan evaluasi LLM-as-a-Judge.
+kalibrasi ulang ambang dengan set kalibrasi dan uji yang terpisah, OCR dokumen kosong, dan evaluasi LLM-as-a-Judge.
  
 ## Tim
  

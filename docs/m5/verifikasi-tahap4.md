@@ -12,7 +12,7 @@ Verifikasi manual terhadap fitur kendali giliran dan persetujuan manusia pada da
 
 > **Catatan versi tampilan.** Verifikasi manual dan seluruh tangkapan layar pada dokumen ini dibuat pada tampilan dasbor *sebelum* perapian UI
 > (PR #7 dan commit `f0d2822`: tema terang permanen, tata letak responsif, sitasi `[n]` yang dapat diklik). Logika kendali tidak berubah:
-> seluruh 276 tes otomatis lulus pada tampilan baru. Verifikasi manual ulang pada tampilan baru menyusul dan dicatat pada bukti skenario manual.
+> seluruh 276 tes otomatis lulus pada tampilan baru. Verifikasi manual ulang pada tampilan baru dilakukan sebagai 10 skenario manual; bukti dan hasilnya ada di `docs/m5/adryan/pengujian-skenario-manual.md`.
 
 Aturan penilaian: LULUS hanya bila hasil yang terlihat persis sesuai harapan; selain itu GAGAL beserta gejalanya.
 Hasil di bawah dicatat dari pengamatan langsung penguji.
