@@ -2,7 +2,7 @@
 
 Jalankan dari akar repositori (butuh GEMINI_API_KEY dan indeks e5-base, lihat README):
     uv run --env-file .env python scripts/ukur_m5.py --ulang 3 --jeda 20        # --jeda 20 agar tidak melampaui kuota Free Tier
-    uv run --env-file .env python scripts/ukur_m5.py --ulang 3 --serentak 8     # tambah uji beban serentak
+    uv run --env-file .env python scripts/ukur_m5.py --ulang 3 --serentak 4     # uji beban serentak (Free Tier 15 permintaan/menit: jangan lebih besar)
     uv run python scripts/ukur_m5.py --uji-kering --ulang 2                        # uji mekanisme skrip tanpa API (angka TIDAK bermakna)
 
 Hanya memakai pertanyaan BACA-SAJA (tidak membuat/mengubah tiket) dan sesi baru untuk tiap eksekusi. Hasil ditulis ke
