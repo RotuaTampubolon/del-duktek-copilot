@@ -24,6 +24,7 @@ class AppConfig:
     threshold: float = 0.8323
     hybrid: bool = True
     llm_model: str = "gemini-3.5-flash-lite"
+    llm_fallback_model: str = ""   # kosong = tanpa model cadangan; contoh: DUKTEK_LLM_FALLBACK_MODEL=<nama model yang tersedia di akun Anda>
     temperature: float = 0.2
     llm_timeout_s: float = 90.0
     tool_timeout_s: float = 20.0

@@ -328,8 +328,9 @@ class ReActAgent:
                     t1 = time.time()
                     if outcome_override == "ditolak_pengguna":
                         obs, err, cached = {"dibatalkan_pengguna": True, "alasan_pengguna": user_note or "(tanpa alasan)",
-                                            "pesan": "Pengguna TIDAK menyetujui tindakan ini dan tidak ada data yang diubah. Jangan ulangi tindakan yang sama; "
-                                                     "tanyakan apa yang ingin diubah pengguna."}, False, False
+                                            "pesan": "PENGGUNA sendiri yang menolak tindakan ini (bukan sistem, bukan aturan bisnis), dan tidak ada data yang diubah. "
+                                                     "Sampaikan persis itu, jangan menambah klaim status atau aturan yang tidak ada di hasil alat. "
+                                                     "Jangan ulangi tindakan yang sama; tanyakan apa yang ingin diubah pengguna."}, False, False
                     else:
                         obs, err, cached = await self._act(ToolCall(tc.name, args, tc.id), st)
                     latency = round(time.time() - t1, 3)

@@ -117,8 +117,10 @@ class CopilotService:
             self.health["llm"] = {"ok": True, "detail": "disuntikkan"}
             return self._llm
         try:
-            llm = GeminiLLM(model=self.config.llm_model, temperature=self.config.temperature, include_thoughts=False)
-            self.health["llm"] = {"ok": True, "detail": f"model diminta: {self.config.llm_model}"}
+            llm = GeminiLLM(model=self.config.llm_model, temperature=self.config.temperature, include_thoughts=False,
+                            fallback_model=self.config.llm_fallback_model or None)
+            extra = f", cadangan: {self.config.llm_fallback_model}" if self.config.llm_fallback_model else ""
+            self.health["llm"] = {"ok": True, "detail": f"model diminta: {self.config.llm_model}{extra}"}
             return llm
         except Exception as exc:  # noqa: BLE001
             self._log(f"LLM gagal: {type(exc).__name__}: {exc}")

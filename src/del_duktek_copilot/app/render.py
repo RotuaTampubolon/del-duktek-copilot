@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import time
 from typing import Any, Callable, Iterable, Optional, Sequence
 
 from ..agent.grounding import REFUSAL_MARKER
@@ -251,11 +252,14 @@ def render_status(status: dict) -> str:
             '<div class="dd-note">Papan ini bersifat global dan hanya menyimpan nama alat, status, hitungan, dan latensi; isi pesan pengguna tidak disimpan di sini.</div></div>')
 
 
-def render_approval(name: str, description: str, timeout_s: float) -> str:
+def render_approval(name: str, description: str, timeout_s: float, now_s: Optional[float] = None) -> str:
+    """Kartu persetujuan. ``data-deadline`` (ms epoch) dibaca skrip halaman untuk hitung mundur hidup; teks statis tetap sebagai cadangan."""
+    deadline_ms = int(((time.time() if now_s is None else now_s) + timeout_s) * 1000)
     return (f'<div class="dd-approve"><div class="dd-approve-h">Persetujuan diperlukan</div>'
             f'<div>Agen ingin menjalankan alat yang <b>mengubah data</b>: <code>{esc(name)}</code>.</div>'
             + (f'<div class="dd-meta">{esc(description)}</div>' if description else "")
-            + f'<div class="dd-meta">Periksa argumen di bawah. Tindakan dibatalkan otomatis bila tidak dijawab dalam {num(timeout_s, 0)} detik.</div></div>')
+            + f'<div class="dd-meta">Periksa argumen di bawah. Tindakan dibatalkan otomatis bila tidak dijawab dalam {num(timeout_s, 0)} detik.</div>'
+            f'<div class="dd-count" role="timer" data-deadline="{deadline_ms}">Sisa waktu: {num(timeout_s, 0)} dtk</div></div>')
 
 
 # ----------------------------------------------------------------------------------------------- gaya
@@ -299,6 +303,7 @@ footer{display:none!important}
 
 #dd-approval{border:2px solid #b7791f!important;border-radius:10px;background:#fff8e8!important;padding:.8rem}
 .dd-approve-h{font-weight:600;color:#8a5a0a}
+.dd-count{margin-top:.25rem;font-weight:600;color:#8a5a0a;font-size:.85rem}
 
 #dd-rail{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.5rem .9rem!important}
 .dd-panel{font-size:.8rem;line-height:1.55;overflow-x:auto}
@@ -374,6 +379,13 @@ JS = r"""
       target.classList.remove('dd-flash'); void target.offsetWidth; target.classList.add('dd-flash');
     }, 60);
   }
+  function countdown() {
+    document.querySelectorAll('.dd-count[data-deadline]').forEach((el) => {
+      const left = Math.max(0, Math.ceil((Number(el.dataset.deadline) - Date.now()) / 1000));
+      el.textContent = left > 0 ? 'Sisa waktu: ' + left + ' dtk' : 'Waktu habis, tindakan dibatalkan otomatis';
+    });
+  }
+  setInterval(countdown, 1000);
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('.dd-cite'); if (a) open(a); });
   document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('dd-cite')) { e.preventDefault(); open(e.target); } });
 }

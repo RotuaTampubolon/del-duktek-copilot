@@ -186,6 +186,8 @@ def test_rejected_write_changes_nothing_and_tells_the_model(tmp_db):
     end = next(e for e in events if e.type == "tool_end")
     assert ticket_count() == before and end.data["outcome"] == "ditolak_pengguna" and end.data["ok"] is True
     assert end.data["observation"]["alasan_pengguna"] == "prioritas salah"
+    pesan = end.data["observation"]["pesan"]
+    assert "PENGGUNA sendiri yang menolak" in pesan and "bukan sistem" in pesan and "tidak ada data yang diubah" in pesan
     assert events[-1].data["result"].stopped_reason == "selesai"
 
 
@@ -364,3 +366,25 @@ def test_rule_d_makes_the_agent_search_then_answer_with_citation(tmp_db):
     res = events[-1].data["result"]
     assert "grounding_correction" in types_of(events) and res.grounding_ok and res.citations[0]["chunk_id"] == "sop-net-p001-c0001"
     assert [s.action["name"] for s in res.steps if s.action] == ["cari_dokumen"]
+
+
+class ModelRecordingClient(FakeClient):
+    def __init__(self, scripts):
+        super().__init__(scripts)
+        self.models: list = []
+
+    async def _gen(self, **kw):
+        self.models.append(kw.get("model"))
+        return await super()._gen(**kw)
+
+
+def test_gemini_stream_switches_to_fallback_model_before_any_text_is_shown():
+    ok = [_resp([_text("Dari cadangan")])]
+    llm = GeminiLLM(client=ModelRecordingClient([[CodeErr(503)]] * 4 + [ok]), model="utama", fallback_model="cadangan", backoff_s=0, max_retries=3)
+    deltas, turn = run(drain(llm))
+    assert deltas == ["Dari cadangan"] and llm.client.models == ["utama"] * 4 + ["cadangan"]
+
+    broken = GeminiLLM(client=ModelRecordingClient([[_resp([_text("Sebagian ")]), CodeErr(503)], ok]), model="utama", fallback_model="cadangan", backoff_s=0)
+    with pytest.raises(CodeErr):
+        run(drain(broken))
+    assert broken.client.models == ["utama"]   # teks parsial sudah tampil: tidak beralih model

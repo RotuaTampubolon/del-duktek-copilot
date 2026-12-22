@@ -144,3 +144,8 @@ def test_first_connection_is_not_counted_as_a_reconnect():
     b.set_server(False, "terputus")
     b.set_server(True, "terhubung lagi")
     assert b.snapshot()["server"]["reconnects"] == 1
+
+
+def test_fallback_model_is_off_by_default_and_read_from_env():
+    assert AppConfig.from_env({}).llm_fallback_model == ""
+    assert AppConfig.from_env({"DUKTEK_LLM_FALLBACK_MODEL": "model-cadangan"}).llm_fallback_model == "model-cadangan"
