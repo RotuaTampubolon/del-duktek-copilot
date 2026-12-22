@@ -197,6 +197,17 @@ def _render_step(s: dict, idx: int, open_: bool) -> str:
             f'<span class="dd-badge {cls}">{esc(label)}</span>{esc(lat)}</summary><div class="dd-body">{"".join(rows)}</div></details>')
 
 
+_BADGE_RUN = '<span class="dd-badge run">berjalan</span>'
+_BADGE_STOPPED = '<span class="dd-badge warn">dihentikan</span>'
+
+
+def mark_trace_stopped(trace_html: Optional[str]) -> Optional[str]:
+    """Saat pengguna menekan Hentikan, panel jejak masih memuat badge \u201cberjalan\u201d dari render terakhir; ubah jadi \u201cdihentikan\u201d."""
+    if not trace_html or _BADGE_RUN not in trace_html:
+        return None
+    return trace_html.replace(_BADGE_RUN, _BADGE_STOPPED)
+
+
 def render_trace(turns: Sequence[dict], *, live: Optional[dict] = None) -> str:
     """``turns`` = [{"user", "trace", "elapsed_s"}] untuk giliran yang sudah selesai; ``live`` = giliran yang sedang berjalan."""
     note = ('<div class="dd-note">Jejak memperlihatkan tindakan nyata agen: alasan pemilihan alat yang ditulis model, alat yang dipanggil, argumen, '
