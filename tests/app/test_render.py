@@ -87,3 +87,10 @@ def test_source_entries_carry_anchor_ids_that_the_citation_chips_jump_to():
     html = r.render_sources([CITE, {**CITE, "chunk_id": "b-p002-c0003"}], NUMBER, threshold=0.8)
     assert 'id="dd-src-1"' in html and 'id="dd-src-2"' in html
     assert "dd-src-" in r.JS and "dd-cite" in r.JS and "dd-cite" in r.CSS          # skrip pembungkus sitasi dan gayanya saling cocok
+
+
+def test_approval_card_has_a_live_countdown_hook_with_absolute_deadline_and_static_fallback_text():
+    html_ = r.render_approval("buat_tiket", "Buat tiket baru", 120.0, now_s=1000.0)
+    assert 'data-deadline="1120000"' in html_ and 'role="timer"' in html_ and "Sisa waktu: 120 dtk" in html_
+    assert "dibatalkan otomatis bila tidak dijawab dalam 120 detik" in html_
+    assert "countdown" in r.JS and ".dd-count[data-deadline]" in r.JS

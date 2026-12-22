@@ -56,7 +56,8 @@ class LLM(Protocol):
 
 class GeminiLLM:
     def __init__(self, model: str = DEFAULT_MODEL, api_key: Optional[str] = None, client: Any = None,
-                 max_retries: int = 3, backoff_s: float = 2.0, temperature: float = 0.2, include_thoughts: bool = True, seed: Optional[int] = None):
+                 max_retries: int = 3, backoff_s: float = 2.0, temperature: float = 0.2, include_thoughts: bool = True, seed: Optional[int] = None,
+                 fallback_model: Optional[str] = None):
         if client is None:
             from google import genai
             key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -66,6 +67,11 @@ class GeminiLLM:
         self.client, self.model = client, model
         self.max_retries, self.backoff_s = max_retries, backoff_s
         self.temperature, self.include_thoughts, self.seed = temperature, include_thoughts, seed
+        # Model cadangan (opsional). Dipakai hanya setelah semua percobaan ulang model utama gagal dengan galat sementara (429/5xx).
+        self.fallback_model = fallback_model if fallback_model and fallback_model != model else None
+
+    def _models(self) -> list[str]:
+        return [self.model] + ([self.fallback_model] if self.fallback_model else [])
 
     # ---- konversi ----
     @staticmethod
@@ -164,61 +170,70 @@ class GeminiLLM:
 
     async def generate(self, history, tools, system, allow_tools=True) -> LLMTurn:
         contents, config = self.to_contents(history), self._config(tools, system, allow_tools)
-        for attempt in range(self.max_retries + 1):
-            try:
-                resp = await self.client.aio.models.generate_content(model=self.model, contents=contents, config=config)
-                return self.parse_response(resp)
-            except Exception as exc:  # noqa: BLE001
-                code = getattr(exc, "code", None)
-                if code in RETRYABLE_CODES and attempt < self.max_retries:
-                    await asyncio.sleep(self.backoff_s * (2 ** attempt))
-                    continue
-                raise
+        models = self._models()
+        for mi, model in enumerate(models):
+            for attempt in range(self.max_retries + 1):
+                try:
+                    resp = await self.client.aio.models.generate_content(model=model, contents=contents, config=config)
+                    return self.parse_response(resp)
+                except Exception as exc:  # noqa: BLE001
+                    code = getattr(exc, "code", None)
+                    if code in RETRYABLE_CODES and attempt < self.max_retries:
+                        await asyncio.sleep(self.backoff_s * (2 ** attempt))
+                        continue
+                    if code in RETRYABLE_CODES and mi < len(models) - 1:
+                        break  # percobaan ulang model utama habis: beralih ke model cadangan
+                    raise
+        raise AssertionError("tidak tercapai")
 
     async def generate_stream(self, history, tools, system, allow_tools=True) -> AsyncIterator[tuple[str, Any]]:
         """Streaming token. Mengalirkan ("delta", teks) lalu ("turn", LLMTurn).
 
         Ringkasan pemikiran model (part ``thought``) TIDAK pernah dialirkan ke pemanggil sebagai delta.
-        Percobaan ulang (429/5xx) hanya dilakukan sebelum ada teks yang dialirkan, agar pengguna tidak melihat teks ganda.
+        Percobaan ulang dan peralihan ke model cadangan (429/5xx) hanya dilakukan sebelum ada teks yang dialirkan, agar pengguna tidak melihat teks ganda.
         """
         from google.genai import types
 
         contents, config = self.to_contents(history), self._config(tools, system, allow_tools)
-        for attempt in range(self.max_retries + 1):
-            streamed = False
-            try:
-                stream = await self.client.aio.models.generate_content_stream(model=self.model, contents=contents, config=config)
-                parts: list = []
-                model_version, finish = "", ""
-                async for chunk in stream:
-                    model_version = model_version or str(getattr(chunk, "model_version", None) or "")
-                    cands = getattr(chunk, "candidates", None) or []
-                    if not cands:
+        models = self._models()
+        for mi, model in enumerate(models):
+            for attempt in range(self.max_retries + 1):
+                streamed = False
+                try:
+                    stream = await self.client.aio.models.generate_content_stream(model=model, contents=contents, config=config)
+                    parts: list = []
+                    model_version, finish = "", ""
+                    async for chunk in stream:
+                        model_version = model_version or str(getattr(chunk, "model_version", None) or "")
+                        cands = getattr(chunk, "candidates", None) or []
+                        if not cands:
+                            continue
+                        cand = cands[0]
+                        finish = str(cand.finish_reason or finish)
+                        if cand.content is None:
+                            continue
+                        for part in cand.content.parts or []:
+                            parts.append(part)
+                            if getattr(part, "text", None) and not getattr(part, "thought", False) and not getattr(part, "function_call", None):
+                                streamed = True
+                                yield "delta", part.text
+                    turn = LLMTurn(model_version=model_version, finish_reason=finish)
+                    merged = self._merge_parts(parts)
+                    if not merged:
+                        turn.finish_reason = f"kosong:{finish}" if finish else "tanpa_kandidat"
+                    else:
+                        turn.raw = types.Content(role="model", parts=merged)
+                        self._fill_from_parts(turn, merged)
+                    yield "turn", turn
+                    return
+                except Exception as exc:  # noqa: BLE001
+                    code = getattr(exc, "code", None)
+                    if code in RETRYABLE_CODES and attempt < self.max_retries and not streamed:
+                        await asyncio.sleep(self.backoff_s * (2 ** attempt))
                         continue
-                    cand = cands[0]
-                    finish = str(cand.finish_reason or finish)
-                    if cand.content is None:
-                        continue
-                    for part in cand.content.parts or []:
-                        parts.append(part)
-                        if getattr(part, "text", None) and not getattr(part, "thought", False) and not getattr(part, "function_call", None):
-                            streamed = True
-                            yield "delta", part.text
-                turn = LLMTurn(model_version=model_version, finish_reason=finish)
-                merged = self._merge_parts(parts)
-                if not merged:
-                    turn.finish_reason = f"kosong:{finish}" if finish else "tanpa_kandidat"
-                else:
-                    turn.raw = types.Content(role="model", parts=merged)
-                    self._fill_from_parts(turn, merged)
-                yield "turn", turn
-                return
-            except Exception as exc:  # noqa: BLE001
-                code = getattr(exc, "code", None)
-                if code in RETRYABLE_CODES and attempt < self.max_retries and not streamed:
-                    await asyncio.sleep(self.backoff_s * (2 ** attempt))
-                    continue
-                raise
+                    if code in RETRYABLE_CODES and mi < len(models) - 1 and not streamed:
+                        break  # model utama habis percobaan dan belum ada teks yang tampil: beralih ke model cadangan
+                    raise
 
 
 class ScriptedLLM:

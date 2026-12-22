@@ -102,3 +102,29 @@ def test_config_disables_auto_function_calling_and_enables_thoughts():
     assert decl.name == "cek_status_tiket" and decl.parameters_json_schema["properties"]["ticket_id"]["pattern"] == "^TKT-\\d{4}$"
     run(llm.generate([Message("user", text="hi")], [SPEC], "sistem", allow_tools=False))
     assert str(fc.last_config.tool_config.function_calling_config.mode).endswith("NONE")
+
+
+def test_fallback_model_is_used_only_after_primary_retries_are_exhausted():
+    ok = response(types.Part(text="dari cadangan"))
+    fc = FakeClient([FakeAPIError(503)] * 4 + [ok])
+    llm = GeminiLLM(client=fc, model="utama", fallback_model="cadangan", backoff_s=0, max_retries=3)
+    t = run(llm.generate([Message("user", text="hi")], [SPEC], "sistem"))
+    assert t.text == "dari cadangan" and fc.calls == 5 and fc.last_model == "cadangan"
+
+
+def test_primary_success_never_touches_the_fallback_and_client_errors_do_not_switch_model():
+    fc = FakeClient([response(types.Part(text="utama"))])
+    run(GeminiLLM(client=fc, model="utama", fallback_model="cadangan", backoff_s=0).generate([Message("user", text="hi")], [SPEC], "sistem"))
+    assert fc.calls == 1 and fc.last_model == "utama"
+    fc = FakeClient([FakeAPIError(400)])
+    with pytest.raises(FakeAPIError):
+        run(GeminiLLM(client=fc, model="utama", fallback_model="cadangan", backoff_s=0).generate([Message("user", text="hi")], [SPEC], "sistem"))
+    assert fc.calls == 1 and fc.last_model == "utama"
+
+
+def test_error_is_raised_when_fallback_also_fails_and_no_fallback_means_old_behaviour():
+    fc = FakeClient([FakeAPIError(503)] * 8)
+    with pytest.raises(FakeAPIError):
+        run(GeminiLLM(client=fc, model="utama", fallback_model="cadangan", backoff_s=0, max_retries=3).generate([Message("user", text="hi")], [SPEC], "sistem"))
+    assert fc.calls == 8
+    assert GeminiLLM(client=FakeClient([]), model="utama", fallback_model="utama").fallback_model is None
