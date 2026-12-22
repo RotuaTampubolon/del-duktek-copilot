@@ -94,3 +94,12 @@ def test_approval_card_has_a_live_countdown_hook_with_absolute_deadline_and_stat
     assert 'data-deadline="1120000"' in html_ and 'role="timer"' in html_ and "Sisa waktu: 120 dtk" in html_
     assert "dibatalkan otomatis bila tidak dijawab dalam 120 detik" in html_
     assert "countdown" in r.JS and ".dd-count[data-deadline]" in r.JS
+
+
+def test_stop_turns_the_running_badge_in_the_trace_into_stopped_and_leaves_other_html_alone():
+    live = r.render_trace([], live={"user": "pertanyaan", "trace": [], "live": True})
+    assert "berjalan" in live
+    marked = r.mark_trace_stopped(live)
+    assert marked is not None and "berjalan" not in marked and 'class="dd-badge warn">dihentikan</span>' in marked
+    done = r.render_trace([{"user": "pertanyaan", "trace": [], "elapsed_s": 1.0}])
+    assert r.mark_trace_stopped(done) is None and r.mark_trace_stopped("") is None and r.mark_trace_stopped(None) is None

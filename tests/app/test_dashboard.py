@@ -8,6 +8,7 @@ import gradio as gr
 
 from del_duktek_copilot.agent import db
 from del_duktek_copilot.agent.llm import LLMTurn, ScriptedLLM, ToolCall
+from del_duktek_copilot.app.render import render_trace
 from del_duktek_copilot.app.ui import Dashboard
 from test_service import CID, TICKET, T, make, ticket_count as _ticket_count  # noqa: F401
 
@@ -372,3 +373,15 @@ def test_gradio6_block_list_message_content_is_understood(tmp_db):
     assert last(retried, d.chatbot)[0]["content"] == "Jaringan mati?" and "Versi dua" in last(retried, d.chatbot)[1]["content"]
     assert edited[d.txt]["value"] == "Jaringan mati?"
     assert "Setengah" in stopped[d.chatbot][-1]["content"] and "[{" not in stopped[d.chatbot][-1]["content"]
+
+
+def test_stop_replaces_running_badge_in_the_trace_panel():
+    async def go():
+        svc = make(DOC_TURNS()); d = dash(svc)
+        sid = (await d.on_load())[d.sid]
+        live_trace = render_trace([], live={"user": "x", "trace": [], "live": True})
+        msgs = [{"role": "user", "content": "x"}, {"role": "assistant", "content": "Setengah"}]
+        return d, await d.on_stop(msgs, sid, live_trace), await d.on_stop(msgs, sid)
+    d, stopped, plain = run(go())
+    assert "dihentikan" in stopped[d.trace_html] and "berjalan" not in stopped[d.trace_html]
+    assert d.trace_html not in plain

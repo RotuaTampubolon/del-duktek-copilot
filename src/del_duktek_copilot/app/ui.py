@@ -21,7 +21,7 @@ import gradio as gr
 
 from ..agent.agent_core import AgentEvent, ApprovalDecision
 from .config import AppConfig, ConfigError
-from .render import (CSS, JS, answer_footer, num, render_answer, render_approval, render_chips, render_sources, render_status, render_trace)
+from .render import (CSS, JS, answer_footer, num, render_answer, render_approval, render_chips, render_sources, render_status, render_trace, mark_trace_stopped)
 from .service import CopilotService, trace_entry
 
 EXAMPLES = [
@@ -241,14 +241,18 @@ class Dashboard:
                 yield out
         yield {**self._controls(running=False, has_chat=True), self.approval_box: gr.update(visible=False), self.status_html: self._status_html()}
 
-    async def on_stop(self, history: Optional[list], sid: Optional[str]) -> dict:
+    async def on_stop(self, history: Optional[list], sid: Optional[str], trace: Optional[str] = None) -> dict:
         history = norm_history(history)
         if history and history[-1].get("role") == "assistant" and STOP_NOTE_KEY not in history[-1]["content"]:
             partial = history[-1]["content"]
             partial = "" if partial.startswith(STATUS_PREFIXES) else partial + "\n\n"
             history[-1]["content"] = partial + "_Dihentikan oleh pengguna. Giliran ini tidak masuk ke konteks percakapan._"
-        return {self.chatbot: snap(history), **self._controls(running=False, has_chat=bool(history)), self.approval_box: gr.update(visible=False),
-                self.status_html: self._status_html()}
+        out = {self.chatbot: snap(history), **self._controls(running=False, has_chat=bool(history)), self.approval_box: gr.update(visible=False),
+               self.status_html: self._status_html()}
+        marked = mark_trace_stopped(trace)
+        if marked is not None:
+            out[self.trace_html] = marked      # badge giliran di Jejak agen tidak lagi tersangkut \u201cberjalan\u201d
+        return out
 
     def _decide(self, sid: Optional[str], decision: ApprovalDecision) -> dict:
         if not (sid and self.svc.resolve_approval(sid, decision)):
@@ -419,7 +423,8 @@ class Dashboard:
             ev_retry = self.retry_btn.click(self.on_retry, [self.chatbot, self.sid], submit_outputs, concurrency_limit=None,
                                             show_progress="hidden", api_name="ulangi")
             running = [ev_submit, ev_click, ev_retry]
-            self.stop.click(self.on_stop, [self.chatbot, self.sid], [self.chatbot, *ctrl, self.approval_box, self.status_html], cancels=running,
+            self.stop.click(self.on_stop, [self.chatbot, self.sid, self.trace_html], [self.chatbot, *ctrl, self.approval_box, self.status_html, self.trace_html],
+                            cancels=running,
                             show_progress="hidden", api_name=False)
             self.new_btn.click(self.on_new_session, [self.sid], [self.sid, self.chatbot, self.sources_html, self.trace_html, *ctrl, self.approval_box,
                                                                  self.status_html, self.export_file],
